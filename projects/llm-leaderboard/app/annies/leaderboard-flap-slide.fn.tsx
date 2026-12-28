@@ -5,6 +5,7 @@ import type { RunnerArgs, AnnieRunnerReturn } from "@effing/fn";
 import { spaceMono400, spaceMono700, loadFonts } from "~/fonts";
 import {
   FlapLeaderboard,
+  flapMovingFrames,
   flapTotalFrames,
   type FlapState,
 } from "~/components/flap-leaderboard";
@@ -77,7 +78,9 @@ export async function* runner({
   const fonts = await loadFonts([spaceMono400, spaceMono700]);
   const total = frameCount ?? flapTotalFrames(states);
 
-  yield* tween(total, async ({ lower: p }) => {
+  // The board holds still once the last tile settles; FFS holds the annie's
+  // last frame for the rest of `total`, so the frames stop there.
+  yield* tween(Math.min(total, flapMovingFrames(states)), async (_, frame) => {
     const canvas = createCanvas(width, height);
     const ctx = canvas.getContext("2d");
     await renderReactElement(
@@ -89,10 +92,10 @@ export async function* runner({
         valueLabel={valueLabel}
         shareLabel={shareLabel}
         states={states}
-        frame={p * total}
+        frame={frame}
       />,
       { fonts },
     );
-    return canvas.encode("png");
+    return canvas.encode("qoi");
   });
 }

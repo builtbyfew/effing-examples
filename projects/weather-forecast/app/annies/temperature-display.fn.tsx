@@ -52,16 +52,18 @@ export async function* runner({
       />,
       { fonts },
     );
-    return canvas.encode("png");
+    return canvas.encode("qoi");
   }
 
-  yield* tween(counting, async ({ lower: p }) => {
-    const value = Math.round(start + (target - start) * easeOutQuad(p));
-    return renderFrame(value);
-  });
+  // The value on each frame: the count, then the target for the hold. The
+  // eased count reaches the target before its last frames, and FFS holds an
+  // annie's last frame until its layer ends, so the frames stop on the first
+  // one that shows the final value.
+  const values = Array.from({ length: counting }, (_, frame) =>
+    Math.round(start + (target - start) * easeOutQuad(frame / counting)),
+  );
+  if (hold > 0) values.push(target);
+  while (values.length > 1 && values.at(-1) === values.at(-2)) values.pop();
 
-  if (hold > 0) {
-    const finalFrame = await renderFrame(target);
-    yield* tween(hold, async () => finalFrame);
-  }
+  yield* tween(values.length, async (_, frame) => renderFrame(values[frame]!));
 }

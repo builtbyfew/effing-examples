@@ -27,7 +27,7 @@ export const propsSchema = z.object({
   introFrameCount: z.number().int().min(1).optional(),
   flightFrameCount: z.number().int().min(1).optional(),
   landingRippleFrameCount: z.number().int().min(0).optional(),
-  coverImageUrl: z.string().url().optional(),
+  coverImageUrl: z.url().optional(),
 });
 
 export type FlightAnimationProps = z.infer<typeof propsSchema>;
@@ -182,6 +182,32 @@ export async function* runner({
     }
   }
 
+  // Where the cover lets anything through, the map keeps showing under it.
+  let coverOpaque = false;
+  if (coverImage) {
+    const probe = createCanvas(width, height);
+    const probeCtx = probe.getContext("2d");
+    probeCtx.drawImage(
+      coverImage,
+      coverSx,
+      coverSy,
+      coverSw,
+      coverSh,
+      0,
+      0,
+      width,
+      height,
+    );
+    const { data } = probeCtx.getImageData(0, 0, width, height);
+    coverOpaque = true;
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i] !== 255) {
+        coverOpaque = false;
+        break;
+      }
+    }
+  }
+
   const originXY = project(origin.lon, origin.lat);
   const destinationXY = project(destination.lon, destination.lat);
 
@@ -201,7 +227,8 @@ export async function* runner({
   const labelGap = dotR * 2.0;
   const labelVOffset = Math.round(planeSize * 0.5 + dotR);
 
-  yield* tween(totalFrameCount, async (_interval, frame) => {
+  // Where the plane and the camera are on a frame.
+  const shotAt = (frame: number) => {
     const introT = clamp01(frame / introFrameCount);
     const flightT = clamp01((frame - introFrameCount) / flightFrameCount);
     // A dash of linear keeps the plane visibly moving from its first frame —
@@ -250,6 +277,42 @@ export async function* runner({
       x: (p.x - camera.x) * zoom + width / 2,
       y: (p.y - camera.y) * zoom + height / 2,
     });
+    return { flightT, t, introAlpha, planePos, zoom, camera, toCam };
+  };
+
+  // The ripple floods the frame with the photo: once its haze has passed
+  // the frame's farthest corner, only the photo shows (if it's opaque).
+  // FFS holds an annie's last frame until its layer ends, so the frames
+  // stop at the first such frame rather than repeat it.
+  const rippleFrameStart = introFrameCount + flightFrameCount;
+  const maxRippleR = Math.hypot(width, height);
+  const hazeWidth = Math.min(width, height) * 0.12;
+  const rippleTAt = (frame: number) =>
+    landingRippleFrameCount > 0
+      ? clamp01((frame - rippleFrameStart) / landingRippleFrameCount)
+      : 0;
+  const photoOnly = (frame: number) => {
+    const rippleT = rippleTAt(frame);
+    if (rippleT === 0 || !coverOpaque) return false;
+    const d = shotAt(frame).toCam(destinationXY);
+    const farthest = Math.hypot(
+      Math.max(d.x, width - d.x),
+      Math.max(d.y, height - d.y),
+    );
+    return easeInOutCubic(rippleT) * maxRippleR - hazeWidth >= farthest;
+  };
+  let shownFrameCount = totalFrameCount;
+  while (
+    shownFrameCount > 1 &&
+    photoOnly(shownFrameCount - 1) &&
+    photoOnly(shownFrameCount - 2)
+  ) {
+    shownFrameCount--;
+  }
+
+  yield* tween(shownFrameCount, async (_interval, frame) => {
+    const { flightT, t, introAlpha, planePos, zoom, camera, toCam } =
+      shotAt(frame);
 
     const canvas = createCanvas(width, height);
     const ctx = canvas.getContext("2d");
@@ -572,15 +635,10 @@ export async function* runner({
     );
 
     // Ripple reveal: photo floods in from the landing point
-    const rippleFrameStart = introFrameCount + flightFrameCount;
-    const rippleT =
-      landingRippleFrameCount > 0
-        ? clamp01((frame - rippleFrameStart) / landingRippleFrameCount)
-        : 0;
+    const rippleT = rippleTAt(frame);
 
     if (rippleT > 0 && coverImage) {
-      const maxR = Math.hypot(width, height);
-      const r = easeInOutCubic(rippleT) * maxR;
+      const r = easeInOutCubic(rippleT) * maxRippleR;
 
       // Photo fills the expanding circle immediately
       ctx.save();
@@ -591,7 +649,6 @@ export async function* runner({
       ctx.restore();
 
       // Hazy white ring straddles the expanding boundary
-      const hazeWidth = Math.min(width, height) * 0.12;
       const edgeGrad = ctx.createRadialGradient(
         camDest.x,
         camDest.y,
@@ -611,6 +668,6 @@ export async function* runner({
       ctx.restore();
     }
 
-    return canvas.encode("png");
+    return canvas.encode("qoi");
   });
 }

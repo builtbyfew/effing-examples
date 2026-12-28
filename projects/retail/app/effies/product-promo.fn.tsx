@@ -16,11 +16,11 @@ export const propsSchema = z.object({
   productName: z.string(),
   tagline: z.string(),
   features: z.array(z.string()).min(1),
-  imageUrl: z.string().url(),
+  imageUrl: z.url(),
   ...ctaOutroPropsSchema.shape,
   accentColor: z.string().optional(),
   soundEffects: z.boolean().optional(),
-  musicUrl: z.string().url().optional(),
+  musicUrl: z.url().optional(),
 });
 
 type ProductPromoProps = z.infer<typeof propsSchema>;
@@ -68,9 +68,6 @@ export async function runner({
   const featureListDelay = 0.6;
   const revealFrames = 15;
   const staggerFrames = 24;
-  const featureHoldFrames =
-    Math.round((featuresDuration - featureListDelay) * FPS) -
-    ((features.length - 1) * staggerFrames + revealFrames);
 
   const cover = await fnUrl(
     "image",
@@ -180,7 +177,6 @@ export async function runner({
                 accentColor,
                 revealFrames,
                 staggerFrames,
-                holdFrames: featureHoldFrames,
               } satisfies FeatureListProps,
               { width, height },
             ),

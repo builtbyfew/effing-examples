@@ -6,7 +6,7 @@ import { Postcard } from "~/components/postcard";
 import { PHOTOS, SAMPLE_LISTING } from "~/sample-listing";
 
 export const propsSchema = z.object({
-  imageUrl: z.string().url(),
+  imageUrl: z.url(),
   destination: z.string(),
   greeting: z.string().optional(),
   tagline: z.string().optional(),

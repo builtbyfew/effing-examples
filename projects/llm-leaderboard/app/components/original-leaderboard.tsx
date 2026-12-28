@@ -57,7 +57,6 @@ const DH = 900;
 
 const C = {
   panel: "#0b0b0d",
-  grid: "rgba(255,255,255,0.045)",
   divider: "rgba(255,255,255,0.13)",
   white: "#f4f4f5",
   dim: "#71717a",
@@ -116,7 +115,6 @@ export function OriginalLeaderboard({
   frameCount,
 }: OriginalLeaderboardProps): ReactElement {
   const k = Math.min(width / DW, height / DH);
-  const cell = 118 * k;
   const t = timeline(frameCount);
   const prog = (start: number, dur: number) => clamp01((frame - start) / dur);
 
@@ -150,7 +148,7 @@ export function OriginalLeaderboard({
           transformOrigin: "50% 50%",
         }}
       >
-        {/* Base panel + blueprint grid */}
+        {/* Base panel */}
         <div
           style={{
             position: "absolute",
@@ -159,8 +157,6 @@ export function OriginalLeaderboard({
             width,
             height,
             backgroundColor: C.panel,
-            backgroundImage: `linear-gradient(${C.grid} 1px, transparent 1px), linear-gradient(90deg, ${C.grid} 1px, transparent 1px)`,
-            backgroundSize: `${cell}px ${cell}px`,
           }}
         />
         {/* Edge vignette */}

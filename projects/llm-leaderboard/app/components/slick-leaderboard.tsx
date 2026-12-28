@@ -282,8 +282,8 @@ export function SlickLeaderboard({
 
 // ---------------------------------------------------------------------------
 // The obsidian stage: a clean, cool dark with a restrained top light that eases
-// up on entry, a faint grid for material, and an edge vignette. Stays sharp
-// behind the content so the rack-focus reads against it.
+// up on entry and an edge vignette. Stays sharp behind the content so the
+// rack-focus reads against it.
 //
 //   lightIn  — 0→1 lights-up ease
 //   lightOut — 0→1 lights-out dim at the very end
@@ -303,11 +303,10 @@ function Stage({
 }) {
   const drift = Math.sin(frame * 0.016) * 3;
   const lit = lightIn * (1 - lightOut);
-  const cell = Math.max(36, Math.round((height / DH) * 48));
   const keyA = 0.08 * lit;
   const baseA = 0.045 * lit;
 
-  const fill = (image: string, extra: Record<string, unknown> = {}) => (
+  const fill = (image: string) => (
     <div
       style={{
         position: "absolute",
@@ -317,7 +316,6 @@ function Stage({
         height,
         display: "flex",
         backgroundImage: image,
-        ...extra,
       }}
     />
   );
@@ -345,11 +343,6 @@ function Stage({
       {/* A whisper of cool fill from below, for depth. */}
       {fill(
         `radial-gradient(ellipse 80% 55% at 50% 114%, rgba(120,140,180,${baseA.toFixed(3)}) 0%, rgba(120,140,180,0) 64%)`,
-      )}
-      {/* Fine engineered grid — material, not blueprint. */}
-      {fill(
-        `linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)`,
-        { backgroundSize: `${cell}px ${cell}px` },
       )}
       {/* Edge vignette to seat everything in the dark — gentle, so it doesn't
           re-form a central pool against the wash. */}

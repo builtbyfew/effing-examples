@@ -9,7 +9,7 @@ import {
   resolveCaptionStyle,
 } from "~/captions";
 
-// One subtitle cue (a short phrase) as transparent PNG frames, meant to be
+// One subtitle cue (a short phrase) as transparent QOI frames, meant to be
 // layered on top of a video — see effies/subtitled-video.fn.tsx. The word
 // currently being spoken pops onto its highlight pill as time passes.
 
@@ -60,10 +60,19 @@ export async function* runner({
   const cueEnd = Math.max(...words.map((word) => word.end));
   const frameCount = props.frameCount ?? Math.max(1, Math.ceil(cueEnd * fps));
 
-  // `lower * frameCount / fps` is the frame's start in seconds, matching how
-  // the video timeline samples it when the annie is laid over a segment.
-  yield* tween(frameCount, async ({ lower }) => {
-    const t = (lower * frameCount) / fps;
+  // The cue holds still once the entrance and the last word's pop are over.
+  // FFS holds an annie's last frame until its layer ends, so the frames stop
+  // on the first still one.
+  const settledAt = Math.max(
+    ENTRANCE_SECONDS,
+    ...words.map((word) => word.start + POP_SECONDS),
+  );
+  const shownFrameCount = Math.min(frameCount, Math.ceil(settledAt * fps) + 1);
+
+  // `frame / fps` is the frame's start in seconds, matching how the video
+  // timeline samples it when the annie is laid over a segment.
+  yield* tween(shownFrameCount, async (_, frame) => {
+    const t = frame / fps;
 
     // The highlight sticks to the most recently started word, so it doesn't
     // flicker off during short gaps between words. Before the first word
@@ -92,6 +101,6 @@ export async function* runner({
       />,
       { fonts },
     );
-    return canvas.encode("png");
+    return canvas.encode("qoi");
   });
 }

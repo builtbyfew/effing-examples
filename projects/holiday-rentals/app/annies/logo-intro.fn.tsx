@@ -178,7 +178,34 @@ export async function* runner({
   const corner = Math.hypot(width / 2, Math.max(sunC.y, height - sunC.y));
   const EXPAND_MAX = corner / (DISC_R * pxPerUnit * CONTRACT_MIN) + 1;
 
-  yield* tween(frameCount, async ({ lower: t }) => {
+  // When the sun's liquid surges (see the frames below), and when that has
+  // filled it.
+  const surgeBeats = beats.filter((b) => b > MORPH_END);
+  if (surgeBeats.length === 0) surgeBeats.push(0.53);
+  const firstSurge = surgeBeats[0];
+  const lastSurge = surgeBeats[surgeBeats.length - 1];
+  const climbSpan = Math.max(0.1, lastSurge - firstSurge);
+  const fullAt = Math.max(lastSurge + 0.1, firstSurge + climbSpan);
+
+  // The bloom has whited out the frame once the sun is full and the disc's
+  // outline, line included, clears the farthest corner (with room for the
+  // float's last bob). FFS holds an annie's last frame until its layer ends,
+  // so the frames stop at the first white one rather than repeat it; each
+  // frame still samples the clip at frame / frameCount.
+  const bloomR = (t: number) => {
+    const expandT = clamp01((t - EXPAND_START) / (EXPAND_END - EXPAND_START));
+    const expandS = 1 + (EXPAND_MAX - 1) * expandT * expandT * expandT;
+    return (DISC_R * pxPerUnit + strokePx / 2) * CONTRACT_MIN * expandS;
+  };
+  const whiteFrom = corner + u * 0.008;
+  const whiteAt = (t: number) => t >= fullAt && bloomR(t) >= whiteFrom;
+  let shownFrameCount = frameCount;
+  while (shownFrameCount > 1 && whiteAt((shownFrameCount - 2) / frameCount)) {
+    shownFrameCount--;
+  }
+
+  yield* tween(shownFrameCount, async (_, frame) => {
+    const t = frame / frameCount;
     const handoffT = clamp01((t - HANDOFF_START) / (1 - HANDOFF_START));
     const calm = 1 - easeOutQuad(handoffT);
 
@@ -232,11 +259,6 @@ export async function* runner({
     // The sun pumps white liquid with a surge on each remaining beat, and
     // keeps steadily topping up in between — so the level always creeps upward
     // rather than stalling at half and jumping to full.
-    const surgeBeats = beats.filter((b) => b > MORPH_END);
-    if (surgeBeats.length === 0) surgeBeats.push(0.53);
-    const firstSurge = surgeBeats[0];
-    const lastSurge = surgeBeats[surgeBeats.length - 1];
-    const climbSpan = Math.max(0.1, lastSurge - firstSurge);
     const level = Math.min(
       1,
       0.4 * easeOutCubic(clamp01((t - firstSurge) / 0.1)) +
@@ -482,7 +504,8 @@ export async function* runner({
       </div>,
       { fonts },
     );
-    // Flat vector graphics + text: PNG avoids JPEG fringing on the white line.
-    return canvas.encode("png");
+    // Flat vector graphics + text: lossless QOI avoids JPEG fringing on the
+    // white line.
+    return canvas.encode("qoi");
   });
 }

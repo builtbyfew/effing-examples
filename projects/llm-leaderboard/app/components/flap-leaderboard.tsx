@@ -301,6 +301,31 @@ function tileDisplay(
  * Shared by the annie and effie so the timing always lines up.
  */
 export function flapTotalFrames(states: FlapState[]): number {
+  return Math.ceil(flapUpdateEnd(states) + HOLD_BEST + TAIL);
+}
+
+/**
+ * Frames up to the one the board settles on: it holds still after it, which
+ * FFS does by holding the annie's last frame. With no tile to re-flip, that's
+ * the end of the fill, unless the climber's highlight moves to another row
+ * at the update or tiles still spin then (they snap to their value).
+ */
+export function flapMovingFrames(states: FlapState[]): number {
+  const updateEnd = flapUpdateEnd(states);
+  if (updateEnd > UPDATE_START) return Math.ceil(updateEnd) + 1;
+  const fillEnd =
+    FILL_START +
+    Math.max(MAX_DIAG, metricWidth(states) - 1) * FILL_DIAG_STAGGER +
+    FILL_SPIN * FPF;
+  const highlightMoves =
+    climberRow(states[0]) !== climberRow(states[1] ?? states[0]);
+  const settledFrame =
+    highlightMoves || fillEnd > UPDATE_START ? UPDATE_START : fillEnd;
+  return Math.ceil(settledFrame) + 1;
+}
+
+// The frame the last tile of the update settles on.
+function flapUpdateEnd(states: FlapState[]): number {
   const s0 = states[0];
   const s1 = states[1] ?? states[0];
   let updateEnd = UPDATE_START;
@@ -326,7 +351,7 @@ export function flapTotalFrames(states: FlapState[]): number {
     const end = UPDATE_START + ci * UPDATE_DIAG_STAGGER + steps * FPF;
     if (end > updateEnd) updateEnd = end;
   }
-  return Math.ceil(updateEnd + HOLD_BEST + TAIL);
+  return updateEnd;
 }
 
 // ---------------------------------------------------------------------------

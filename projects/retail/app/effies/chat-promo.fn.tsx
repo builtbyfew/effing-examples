@@ -29,7 +29,7 @@ export const propsSchema = z.object({
   ...ctaOutroPropsSchema.shape,
   accentColor: z.string().optional(),
   soundEffects: z.boolean().optional(),
-  musicUrl: z.string().url().optional(),
+  musicUrl: z.url().optional(),
 });
 
 type ChatPromoProps = z.infer<typeof propsSchema>;

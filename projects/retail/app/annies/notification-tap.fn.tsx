@@ -186,7 +186,12 @@ export async function* runner({
   const tapX = sideMargin + bannerW * 0.72;
   const tapYWithin = bannerH * 0.62;
 
-  yield* tween(totalFrameCount, async (_interval, frame) => {
+  // The banner rests once the tap's ripple is over. FFS holds an annie's last
+  // frame until its layer ends, so the frames stop there; `totalFrameCount`
+  // is the layer's length.
+  const frameCount = Math.min(totalFrameCount, tapFrame + RIPPLE_FRAMES + 1);
+
+  yield* tween(frameCount, async (_interval, frame) => {
     const canvas = createCanvas(width, height);
     const ctx = canvas.getContext("2d");
 
@@ -195,7 +200,7 @@ export async function* runner({
       ctx.fillRect(0, 0, width, height);
     }
 
-    if (frame < popFrame) return canvas.encode("png");
+    if (frame < popFrame) return canvas.encode("qoi");
 
     // Banner drops in from above the frame and settles with an overshoot.
     const popP = clamp01((frame - popFrame) / POP_FRAMES);
@@ -273,6 +278,6 @@ export async function* runner({
       ctx.stroke();
     }
 
-    return canvas.encode("png");
+    return canvas.encode("qoi");
   });
 }

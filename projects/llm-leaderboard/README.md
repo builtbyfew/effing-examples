@@ -1,8 +1,7 @@
 # Effing project `llm-leaderboard`
 
-An animated **LLM leaderboard** video: a dark, blueprint-gridded board that
-builds in row-by-row — figures rolling up, dominance bars growing — holds, then
-lifts and fades.
+An animated **LLM leaderboard** video: a dark board that builds in row-by-row
+— figures rolling up, dominance bars growing — holds, then lifts and fades.
 
 With the preview props, it plays two slides back to back, scoring the same coding
 agents two ways (`mean@5`, then `best@5`), and highlights the climber (GLM-5.2,
@@ -13,7 +12,7 @@ which is framed 1920×1080 (16:9), since a departure board wants to be wide. See
 [`GUIDE.md`](./GUIDE.md) for setup, scripts, and deployment.
 
 There are **three cuts** of the same story. The **original** (`leaderboard-original`)
-is the clean, blueprint board above. The **slick** (`leaderboard-slick`) is the
+is the clean board above. The **slick** (`leaderboard-slick`) is the
 fancy, cinematic version — a cool obsidian glass stage whose lights rise on entry
 and dim on exit, frosted rows that land with a specular sheen sweep, real beveled
 metal medals (gold/silver/bronze) on the top three ranks, and a single aqua

@@ -47,6 +47,7 @@ export const previewProps: ChatConversationProps = {
 // All frame counts assume 30 fps.
 const ENTRY_FRAMES = 9;
 const SLIDE_FRAMES = 12;
+const RECEIPT_FADE_FRAMES = 10;
 
 type ScheduleEvent = {
   // Typing indicator visible from typeStart until pop (contact messages only).
@@ -57,6 +58,8 @@ type ScheduleEvent = {
 export type ConversationSchedule = {
   events: ScheduleEvent[];
   receiptFrame?: number;
+  // The frame the last bubble (or the read receipt) comes to rest on.
+  settledFrame: number;
   totalFrameCount: number;
 };
 
@@ -104,11 +107,15 @@ export function conversationSchedule(
   const lastPop = events[events.length - 1].pop;
   const receiptFrame =
     messages[messages.length - 1].sender === "user" ? lastPop + 14 : undefined;
+  const settledFrame = Math.max(
+    lastPop + SLIDE_FRAMES,
+    receiptFrame !== undefined ? receiptFrame + RECEIPT_FADE_FRAMES : 0,
+  );
   const totalFrameCount = Math.max(
     lastPop + holdFrames,
     (receiptFrame ?? 0) + 18,
   );
-  return { events, receiptFrame, totalFrameCount };
+  return { events, receiptFrame, settledFrame, totalFrameCount };
 }
 
 // --- Sprites ------------------------------------------------------------------
@@ -204,12 +211,8 @@ export async function* runner({
 }: RunnerArgs<ChatConversationProps>): AnnieRunnerReturn {
   const fonts = await loadFonts([interBold, interSemiBold]);
   const layout = computeChatLayout(width, height);
-  const { events, receiptFrame, totalFrameCount } = conversationSchedule(
-    messages,
-    pace,
-    holdFrames,
-    seededCount,
-  );
+  const { events, receiptFrame, settledFrame, totalFrameCount } =
+    conversationSchedule(messages, pace, holdFrames, seededCount);
 
   // Pre-render every element once. Each message gets two variants — bottom
   // corner as tail vs. grouped — since the tail hops to the newest bubble of
@@ -302,7 +305,12 @@ export async function* runner({
     return (bubbles[j].tail.height + gapBefore[j]) * slidePop;
   }
 
-  yield* tween(totalFrameCount, async (_interval, frame) => {
+  // The chat holds still from `settledFrame` on. FFS holds an annie's last
+  // frame until its layer ends, so the frames stop there; `totalFrameCount`
+  // is the layer's length.
+  const frameCount = Math.min(totalFrameCount, settledFrame + 1);
+
+  yield* tween(frameCount, async (_interval, frame) => {
     const canvas = createCanvas(width, height);
     const ctx = canvas.getContext("2d");
 
@@ -407,7 +415,7 @@ export async function* runner({
           receipt,
           width - layout.outerMargin - receipt.width,
           y + sprite.height + Math.round(layout.fontSize * 0.35),
-          easeOutQuad(clamp01((frame - receiptFrame) / 10)),
+          easeOutQuad(clamp01((frame - receiptFrame) / RECEIPT_FADE_FRAMES)),
           1,
           0,
         );
@@ -456,6 +464,6 @@ export async function* runner({
     }
 
     ctx.restore();
-    return canvas.encode("png");
+    return canvas.encode("qoi");
   });
 }

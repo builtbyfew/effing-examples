@@ -11,7 +11,7 @@ export const propsSchema = z.object({
   // When set, the photo is drawn behind the text and the result is a JPEG —
   // handy as an effie cover. Without it, the background stays transparent
   // (PNG) so the image works as an overlay layer.
-  backgroundImageUrl: z.string().url().optional(),
+  backgroundImageUrl: z.url().optional(),
 });
 
 export type PromoHeadlineProps = z.infer<typeof propsSchema>;

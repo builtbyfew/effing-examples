@@ -52,19 +52,13 @@ export async function* runner({
   // Phase frame counts. Splits frameCount into intro hold → 3 sequential
   // caption pop-ins (left to right) → final hold, in roughly fixed
   // proportions. Each phase gets at least 2 frames so the easing curves
-  // still have something to sample even at very small frameCounts.
+  // still have something to sample even at very small frameCounts. The final
+  // hold takes no frames of its own: FFS holds an annie's last frame, the
+  // last pop-in's settled one, until its layer ends.
   const introHold = Math.max(2, Math.round(frameCount * 0.1));
   const otherWomanReveal = Math.max(2, Math.round(frameCount * 0.18));
   const boyfriendReveal = Math.max(2, Math.round(frameCount * 0.18));
   const girlfriendReveal = Math.max(2, Math.round(frameCount * 0.22));
-  const finalHold = Math.max(
-    2,
-    frameCount -
-      introHold -
-      otherWomanReveal -
-      boyfriendReveal -
-      girlfriendReveal,
-  );
 
   const layout = {
     width,
@@ -114,11 +108,6 @@ export async function* runner({
       boyfriend: 1,
       girlfriend: easeOutBack(p),
     }),
-  );
-
-  // Phase 5 — final hold with everything visible.
-  yield* tween(finalHold, async () =>
-    renderMemeFrame({ ...layout, girlfriend: 1, boyfriend: 1, otherWoman: 1 }),
   );
 }
 
@@ -199,9 +188,9 @@ async function renderMemeFrame({
     </div>,
     { fonts },
   );
-  // PNG keeps the canvas transparent so the labels composite over the
+  // QOI keeps the canvas transparent so the labels composite over the
   // separate image background layer.
-  return canvas.encode("png");
+  return canvas.encode("qoi");
 }
 
 // Wraps a caption in a flex slot that fades and pops it in. `reveal` is the

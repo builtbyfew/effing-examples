@@ -18,7 +18,7 @@ import { PHOTOS, SAMPLE_LISTING } from "~/sample-listing";
 // tag. Doubles as a standalone listing hero.
 
 export const propsSchema = z.object({
-  imageUrl: z.string().url(),
+  imageUrl: z.url(),
   title: z.string(),
   location: z.string(),
   rating: z.number().min(0).max(5),

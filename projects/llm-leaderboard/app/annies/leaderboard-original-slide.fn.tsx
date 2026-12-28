@@ -13,10 +13,10 @@ import { OriginalLeaderboard } from "~/components/original-leaderboard";
 import { MEAN_SLIDE, TITLE } from "~/frontierswe-data";
 
 /**
- * One animated leaderboard slide: a dark, gridded panel that builds in
- * row-by-row — figures rolling up, bars growing — holds, then lifts and fades
- * away. One row can be highlighted (green glow + "from #N" badge) to call out a
- * climber. Compose two of these back-to-back (one metric each) for the full
+ * One animated leaderboard slide: a dark panel that builds in row-by-row —
+ * figures rolling up, bars growing — holds, then lifts and fades away. One
+ * row can be highlighted (green glow + "from #N" badge) to call out a climber.
+ * Compose two of these back-to-back (one metric each) for the full
  * reveal — see `effies/llm-leaderboard.fn.tsx`.
  */
 
@@ -84,6 +84,6 @@ export async function* runner({
       />,
       { fonts },
     );
-    return canvas.encode("png");
+    return canvas.encode("qoi");
   });
 }

@@ -7,7 +7,7 @@ import { computeMemeTopBottomLayout } from "~/meme-top-bottom-layout";
 import { BlurredBackground } from "~/meme-blurred-background";
 
 export const propsSchema = z.object({
-  imageUrl: z.string().url(),
+  imageUrl: z.url(),
   topText: z.string().optional(),
   bottomText: z.string().optional(),
   fontSize: z.number().int().min(1).optional(),

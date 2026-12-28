@@ -25,12 +25,12 @@ export const propsSchema = z.object({
     .array(
       z.object({
         pills: z.array(pillSchema),
-        imageUrls: z.array(z.string().url()).min(1),
+        imageUrls: z.array(z.url()).min(1),
       }),
     )
     .min(1),
   realtor: z.object({
-    photoUrl: z.string().url(),
+    photoUrl: z.url(),
     name: z.string(),
     company: z.string(),
     phone: z.string(),

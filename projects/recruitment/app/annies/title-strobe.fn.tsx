@@ -129,7 +129,7 @@ export async function* runner({
       </div>,
       { fonts },
     );
-    return canvas.encode("png");
+    return canvas.encode("qoi");
   };
 
   yield* tween(frameCount, async ({ lower: t }) => {
@@ -165,7 +165,7 @@ export async function* runner({
         wavePhase: t * Math.PI * 3,
       });
       ctx.restore();
-      return canvas.encode("png");
+      return canvas.encode("qoi");
     }
     return state === "title-yellow"
       ? renderTitle(palette.spark, palette.ember, jitter * grow)

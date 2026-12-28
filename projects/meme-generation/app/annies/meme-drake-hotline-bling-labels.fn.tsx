@@ -70,15 +70,13 @@ export async function* runner({
   const tickEvery = 2;
 
   // Phase frame counts. Splits frameCount into intro hold → reject reveal →
-  // beat → approve reveal → final hold.
+  // beat → approve reveal → final hold. The final hold takes no frames of its
+  // own: FFS holds an annie's last frame, the approve reveal's locked one,
+  // until its layer ends.
   const introHold = Math.max(2, Math.round(frameCount * 0.1));
   const rejectReveal = Math.max(2, Math.round(frameCount * 0.2));
   const beat = Math.max(2, Math.round(frameCount * 0.2));
   const approveReveal = Math.max(2, Math.round(frameCount * 0.2));
-  const finalHold = Math.max(
-    2,
-    frameCount - introHold - rejectReveal - beat - approveReveal,
-  );
 
   const layout = {
     width,
@@ -93,11 +91,6 @@ export async function* runner({
     fonts,
   };
 
-  let frameIndex = 0;
-  const advance = () => {
-    frameIndex++;
-  };
-
   // Intro hold — both labels hidden. Identical every frame.
   const introFrame = await renderMemeFrame({
     ...layout,
@@ -105,23 +98,20 @@ export async function* runner({
     approveProgress: 0,
     tick: 0,
   });
-  for (let i = 0; i < introHold; i++) {
-    advance();
-    yield introFrame;
-  }
+  for (let i = 0; i < introHold; i++) yield introFrame;
 
   // Reject reveal — characters scramble at the start, lock in left-to-right.
   // Linear lockProgress so the lock front moves at constant speed.
-  yield* tween(rejectReveal, async ({ upper: p }) => {
-    const frame = await renderMemeFrame({
+  // The scramble ticks by the annie's frame number, which tween's concurrent
+  // callbacks can't count in order themselves.
+  yield* tween(rejectReveal, async ({ upper: p }, i) =>
+    renderMemeFrame({
       ...layout,
       rejectProgress: p,
       approveProgress: 0,
-      tick: Math.floor(frameIndex / tickEvery),
-    });
-    advance();
-    return frame;
-  });
+      tick: Math.floor((introHold + i) / tickEvery),
+    }),
+  );
 
   // Beat — reject locked, approve still hidden. Identical every frame.
   const beatFrame = await renderMemeFrame({
@@ -130,31 +120,17 @@ export async function* runner({
     approveProgress: 0,
     tick: 0,
   });
-  for (let i = 0; i < beat; i++) {
-    advance();
-    yield beatFrame;
-  }
+  for (let i = 0; i < beat; i++) yield beatFrame;
 
   // Approve reveal — same mechanism, this time on the approve label.
-  yield* tween(approveReveal, async ({ upper: p }) => {
-    const frame = await renderMemeFrame({
+  yield* tween(approveReveal, async ({ upper: p }, i) =>
+    renderMemeFrame({
       ...layout,
       rejectProgress: 1,
       approveProgress: p,
-      tick: Math.floor(frameIndex / tickEvery),
-    });
-    advance();
-    return frame;
-  });
-
-  // Final hold — both labels locked. Identical every frame.
-  const finalFrame = await renderMemeFrame({
-    ...layout,
-    rejectProgress: 1,
-    approveProgress: 1,
-    tick: 0,
-  });
-  for (let i = 0; i < finalHold; i++) yield finalFrame;
+      tick: Math.floor((introHold + rejectReveal + beat + i) / tickEvery),
+    }),
+  );
 }
 
 type FrameLayout = {
@@ -216,9 +192,9 @@ async function renderMemeFrame({
     </div>,
     { fonts },
   );
-  // PNG keeps the canvas transparent so the labels composite over the
+  // QOI keeps the canvas transparent so the labels composite over the
   // separate image background layer.
-  return canvas.encode("png");
+  return canvas.encode("qoi");
 }
 
 // Drake-style label: black-on-photo, right-half panel. The text passed in

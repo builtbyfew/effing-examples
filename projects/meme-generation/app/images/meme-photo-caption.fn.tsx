@@ -9,7 +9,7 @@ import { MemeCaption } from "~/meme-caption";
 // bottom. Matches how FFS composites video backgrounds, so it can double as
 // a freeze-frame or poster for a video effie.
 export const propsSchema = z.object({
-  imageUrl: z.string().url(),
+  imageUrl: z.url(),
   caption: z.string().optional(),
   fontSize: z.number().int().min(1).optional(),
   offsetY: z.number().int().min(0).optional(),

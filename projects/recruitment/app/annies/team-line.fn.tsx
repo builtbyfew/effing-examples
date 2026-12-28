@@ -88,6 +88,6 @@ export async function* runner({
       );
     });
 
-    return canvas.encode("png");
+    return canvas.encode("qoi");
   });
 }
