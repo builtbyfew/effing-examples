@@ -14,7 +14,7 @@ import type { RunnerArgs, AnnieRunnerReturn } from "@effing/fn";
 import { computePanCrop } from "~/photo-pan";
 
 export const propsSchema = z.object({
-  imageUrl: z.string().url(),
+  imageUrl: z.url(),
   frameCount: z.number().int().min(1),
   direction: z.enum(["left", "right", "up", "down"]).optional(),
   distance: z.number().optional(),
@@ -84,13 +84,24 @@ export async function* runner({
   // this photo slides out (or is replayed across a scene cut). With the start
   // edge the last frame stopped just short of 1, leaving the copy a sub-step
   // ahead — a positional pop at the hand-off that grew with the pan distance.
-  yield* tween(frameCount, async ({ upper: progress }) => {
-    const easedProgress =
-      progress < holdFractionStart
-        ? 0
-        : progress > 1 - holdFractionEnd
-          ? 1
-          : ease((progress - holdFractionStart) / activeSpan);
+  const panProgress = Array.from({ length: frameCount }, (_, frame) => {
+    const progress = (frame + 1) / frameCount;
+    // `>=`: the pan reaches 1 at the hold's start, exactly rather than
+    // within a rounding error of it.
+    return progress < holdFractionStart
+      ? 0
+      : progress >= 1 - holdFractionEnd
+        ? 1
+        : ease((progress - holdFractionStart) / activeSpan);
+  });
+  // The end hold keeps the photo still. FFS holds an annie's last frame
+  // until its layer ends, so the frames stop on the first still one.
+  while (panProgress.length > 1 && panProgress.at(-1) === panProgress.at(-2)) {
+    panProgress.pop();
+  }
+
+  yield* tween(panProgress.length, async (_, frame) => {
+    const easedProgress = panProgress[frame]!;
     const { sx, sy, sw, sh } = computePanCrop({
       imageWidth: image.width,
       imageHeight: image.height,

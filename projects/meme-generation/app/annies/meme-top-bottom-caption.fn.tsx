@@ -84,9 +84,11 @@ export async function* runner({
     ...(anchor === "top" ? { top: offsetY } : { bottom: offsetY }),
   };
 
+  // Of frameCount, a start delay and then the reveal; the reveal's last
+  // frame, the settled caption, ends the frames: FFS holds an annie's last
+  // frame until its layer ends.
   const startDelay = Math.max(0, Math.round(frameCount * startDelayFrac));
   const reveal = Math.max(2, Math.round(frameCount * revealFrac));
-  const finalHold = Math.max(0, frameCount - startDelay - reveal);
 
   const renderFrame = async (overall: number): Promise<Buffer> => {
     const canvas = createCanvas(width, height);
@@ -133,16 +135,13 @@ export async function* runner({
       </div>,
       { fonts },
     );
-    // PNG keeps the transparent areas around the caption so this annie
+    // QOI keeps the transparent areas around the caption so this annie
     // composites cleanly over the image layer underneath.
-    return canvas.encode("png");
+    return canvas.encode("qoi");
   };
 
   const blankFrame = await renderFrame(0);
   for (let i = 0; i < startDelay; i++) yield blankFrame;
 
   yield* tween(reveal, async ({ upper: p }) => renderFrame(p));
-
-  const finalFrame = await renderFrame(1);
-  for (let i = 0; i < finalHold; i++) yield finalFrame;
 }

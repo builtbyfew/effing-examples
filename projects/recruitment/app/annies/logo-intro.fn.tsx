@@ -66,7 +66,18 @@ export async function* runner({
   const markCx = width / 2;
   const markCy = markTop + markSize / 2;
 
-  yield* tween(frameCount, async ({ lower: t }) => {
+  // The exit is over at `exitEnd`, leaving the bare field. FFS holds an
+  // annie's last frame until its layer ends, so the frames stop on the first
+  // bare one; each frame still samples the clip at frame / frameCount. (With
+  // exitStart past exitEnd there's no exit to end on, so every frame stays.)
+  const exitEnd = 0.97;
+  const shownFrameCount =
+    exitStart < exitEnd
+      ? Math.min(frameCount, Math.ceil(exitEnd * frameCount) + 1)
+      : frameCount;
+
+  yield* tween(shownFrameCount, async (_, frame) => {
+    const t = frame / frameCount;
     // --- Mark timeline: wind-in right away → pop IMPACTING on the first
     //     beat → pulsing hold → wind-up and collapse on the cut. ---------
     // The motion leads the music: the wind-in bottoms out on the off-beat
@@ -75,7 +86,7 @@ export async function* runner({
     const popImpact = beats[0] ?? 0.16;
     const popBegin = Math.max(0.02, popImpact - 0.075);
     const anticStart = Math.max(0.01, popBegin - 0.07);
-    const exitT = clamp01((t - exitStart) / (0.97 - exitStart));
+    const exitT = clamp01((t - exitStart) / (exitEnd - exitStart));
 
     const antic = easeInCubic(
       clamp01((t - anticStart) / (popBegin - anticStart)),
@@ -243,7 +254,8 @@ export async function* runner({
       </div>,
       { fonts },
     );
-    // Flat vector shapes and text on a solid field — PNG keeps edges crisp.
-    return canvas.encode("png");
+    // Flat vector shapes and text on a solid field — lossless QOI keeps edges
+    // crisp.
+    return canvas.encode("qoi");
   });
 }

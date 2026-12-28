@@ -19,8 +19,8 @@ export const propsSchema = z.object({
     .array(
       z.object({
         pills: z.array(pillSchema),
-        imageUrls: z.array(z.string().url()).min(1),
-        voiceOverUrl: z.string().url().optional(),
+        imageUrls: z.array(z.url()).min(1),
+        voiceOverUrl: z.url().optional(),
         // Seconds of timeline this scene owns (its segment duration).
         // Defaults to PHOTO_DURATION per photo, minus the swipe overlap for
         // non-last scenes. Set it to fit a scene to its voice over and to
@@ -30,12 +30,12 @@ export const propsSchema = z.object({
     )
     .min(1),
   realtor: z.object({
-    photoUrl: z.string().url(),
+    photoUrl: z.url(),
     name: z.string(),
     company: z.string(),
     phone: z.string(),
     email: z.string(),
-    voiceOverUrl: z.string().url().optional(),
+    voiceOverUrl: z.url().optional(),
   }),
 });
 

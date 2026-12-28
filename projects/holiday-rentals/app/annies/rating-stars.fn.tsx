@@ -371,8 +371,9 @@ export async function* runner({
       </div>,
       { fonts },
     );
-    // Flat vector graphics + text: PNG keeps the stars and score crisp — JPEG's
-    // chroma subsampling fringes saturated coral edges on the pale field.
-    return canvas.encode("png");
+    // Flat vector graphics + text: lossless QOI keeps the stars and score
+    // crisp — JPEG's chroma subsampling fringes saturated coral edges on the
+    // pale field.
+    return canvas.encode("qoi");
   });
 }

@@ -158,6 +158,6 @@ export async function* runner({
       </div>,
       { fonts },
     );
-    return canvas.encode("png");
+    return canvas.encode("qoi");
   });
 }

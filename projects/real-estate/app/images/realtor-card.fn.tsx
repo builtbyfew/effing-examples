@@ -36,14 +36,14 @@ import {
 const BACKDROP_ZOOM = 1.1;
 
 export const propsSchema = z.object({
-  photoUrl: z.string().url(),
+  photoUrl: z.url(),
   name: z.string(),
   company: z.string(),
   phone: z.string(),
   email: z.string(),
   // Listing photo that bleeds into the card's backdrop; the card falls back
   // to a plain dark backdrop with an ambient glow when omitted.
-  backdropUrl: z.string().url().optional(),
+  backdropUrl: z.url().optional(),
   eyebrow: z.string().optional(),
   part: z
     .enum(["full", "background", "photo", "identity", "contact"])

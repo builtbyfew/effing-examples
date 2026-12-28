@@ -7,7 +7,7 @@ import { z } from "zod";
 export const chatMessageSchema = z.object({
   sender: z.enum(["user", "contact"]),
   text: z.string().optional(),
-  imageUrl: z.string().url().optional(),
+  imageUrl: z.url().optional(),
 });
 
 export type ChatMessage = z.infer<typeof chatMessageSchema>;

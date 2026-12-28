@@ -64,7 +64,7 @@ export const propsSchema = z.object({
   scenes: z
     .array(
       z.object({
-        imageUrl: z.string().url(),
+        imageUrl: z.url(),
         chips: z.array(chipSchema).min(1),
       }),
     )

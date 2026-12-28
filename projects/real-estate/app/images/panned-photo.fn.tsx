@@ -4,7 +4,7 @@ import { createCanvas, loadImage } from "@effing/canvas";
 import { computePanCrop } from "~/photo-pan";
 
 export const propsSchema = z.object({
-  imageUrl: z.string().url(),
+  imageUrl: z.url(),
   direction: z.enum(["left", "right", "up", "down"]).optional(),
   distance: z.number().optional(),
   oversize: z.number().min(1).optional(),

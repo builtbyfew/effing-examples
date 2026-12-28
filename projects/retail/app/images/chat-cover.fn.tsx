@@ -72,7 +72,11 @@ export async function runner({
           flexDirection: "column",
           alignItems: "flex-start",
           justifyContent: "flex-end",
+          // Like a chat scrolled to its newest message: what doesn't fit,
+          // such as the timestamp with a long conversation, is cut off on
+          // purpose.
           overflow: "hidden",
+          textOverflow: "clip",
         }}
       >
         <div

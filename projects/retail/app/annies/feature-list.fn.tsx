@@ -9,7 +9,6 @@ export const propsSchema = z.object({
   accentColor: z.string().optional(),
   revealFrames: z.number().int().min(1).optional(),
   staggerFrames: z.number().int().min(1).optional(),
-  holdFrames: z.number().int().min(0).optional(),
 });
 
 export type FeatureListProps = z.infer<typeof propsSchema>;
@@ -20,7 +19,6 @@ export const previewProps: FeatureListProps = {
     "Breathable knit upper",
     "Zero break-in comfort",
   ],
-  holdFrames: 45,
 };
 
 export async function* runner({
@@ -29,19 +27,17 @@ export async function* runner({
     accentColor = "#7c5cd6",
     revealFrames = 15,
     staggerFrames = 24,
-    holdFrames = 30,
   },
   bounds: { width, height },
 }: RunnerArgs<FeatureListProps>): AnnieRunnerReturn {
   const fonts = await loadFonts([interSemiBold]);
 
-  const totalFrames =
-    (features.length - 1) * staggerFrames + revealFrames + holdFrames;
+  // The frames end on the one the last pill lands on: FFS holds an annie's
+  // last frame until its layer ends, so the list stays up without more.
+  const frameCount = (features.length - 1) * staggerFrames + revealFrames + 1;
   const slideDistance = height * 0.04;
 
-  yield* tween(totalFrames, async ({ lower: p }) => {
-    const frame = p * totalFrames;
-
+  yield* tween(frameCount, async (_, frame) => {
     const canvas = createCanvas(width, height);
     const ctx = canvas.getContext("2d");
     await renderReactElement(
@@ -106,6 +102,6 @@ export async function* runner({
       </div>,
       { fonts },
     );
-    return canvas.encode("png");
+    return canvas.encode("qoi");
   });
 }

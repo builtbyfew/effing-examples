@@ -104,7 +104,17 @@ export async function* runner({
   const inset = Math.round(u * 0.085);
   const bottomInset = Math.round(inset + Math.max(0, height - 1350) * 0.18);
 
-  yield* tween(frameCount, async ({ lower: t }) => {
+  // The last chip is gone at `exitEnd`. FFS holds an annie's last frame
+  // until its layer ends, so the frames stop there rather than repeat the
+  // empty one; each frame still samples the clip at frame / frameCount.
+  const exitEnd = exitStart + (chips.length - 1) * 0.02 + EXIT_DUR;
+  const shownFrameCount = Math.min(
+    frameCount,
+    Math.ceil(exitEnd * frameCount) + 1,
+  );
+
+  yield* tween(shownFrameCount, async (_, frame) => {
+    const t = frame / frameCount;
     const canvas = createCanvas(width, height);
     await renderReactElement(
       canvas.getContext("2d"),
@@ -189,7 +199,8 @@ export async function* runner({
       </div>,
       { fonts },
     );
-    // Transparent overlay frames — PNG for alpha and crisp chip edges.
-    return canvas.encode("png");
+    // Transparent overlay frames — QOI for alpha and crisp chip edges, and
+    // fast to encode.
+    return canvas.encode("qoi");
   });
 }

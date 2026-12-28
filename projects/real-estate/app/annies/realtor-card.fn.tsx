@@ -30,14 +30,14 @@ import {
 // stack reveals top to bottom.
 
 export const propsSchema = z.object({
-  photoUrl: z.string().url(),
+  photoUrl: z.url(),
   name: z.string(),
   company: z.string(),
   phone: z.string(),
   email: z.string(),
   // Listing photo that bleeds into the card's backdrop; the slide falls back
   // to a plain dark backdrop with an ambient glow when omitted.
-  backdropUrl: z.string().url().optional(),
+  backdropUrl: z.url().optional(),
   // When the card fades in over that photo mid-pan, pass the pan's distance
   // and oversize: the backdrop then starts from the pan's exact final crop
   // (seamless crossfade) and only begins its ken-burns drift once the

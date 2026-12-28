@@ -36,7 +36,7 @@ const cueSchema = z.object({
 
 export const propsSchema = z.object({
   // The video and its captions.
-  videoUrl: z.string().url(),
+  videoUrl: z.url(),
   /**
    * Seconds of the video to play (effies can't probe the file, so this must
    * be passed in). May be shorter than the actual video to trim the tail.

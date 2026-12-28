@@ -5,7 +5,7 @@ import { loadFonts, manropeSemiBold, manropeBold } from "~/fonts";
 import { PillListOverlay } from "~/annies/pill-list.fn";
 
 export const propsSchema = z.object({
-  imageUrl: z.string().url(),
+  imageUrl: z.url(),
   pills: z.array(
     z.object({
       text: z.string(),

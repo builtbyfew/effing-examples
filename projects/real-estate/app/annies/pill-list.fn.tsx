@@ -52,7 +52,15 @@ export async function* runner({
     staggerFrameCount,
     entryFrameCount,
   );
-  yield* tween(totalFrameCount, async (_interval, frame) => {
+  // Every pill has landed by the end of the last entry. FFS holds an annie's
+  // last frame until its layer ends, so the frames stop on the first one
+  // with all pills settled rather than repeat it.
+  const settledFrame = Math.ceil(
+    Math.max(0, ...timings.map((t) => t.start + t.duration)),
+  );
+  const frameCount = Math.min(totalFrameCount, settledFrame + 1);
+
+  yield* tween(frameCount, async (_interval, frame) => {
     const canvas = createCanvas(width, height);
     await renderReactElement(
       canvas.getContext("2d"),
@@ -67,7 +75,7 @@ export async function* runner({
       />,
       { fonts },
     );
-    return canvas.encode("png");
+    return canvas.encode("qoi");
   });
 }
 

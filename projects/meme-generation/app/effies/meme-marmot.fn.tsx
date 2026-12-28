@@ -15,7 +15,7 @@ export const propsSchema = z.object({
     .array(
       z.object({
         caption: z.string(),
-        audioUrl: z.string().url().optional(),
+        audioUrl: z.url().optional(),
         audioLead: z.number().min(0).max(0.3).optional(),
       }),
     )

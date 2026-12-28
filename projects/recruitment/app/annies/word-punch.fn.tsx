@@ -109,6 +109,6 @@ export async function* runner({
     });
     ctx.restore();
 
-    return canvas.encode("png");
+    return canvas.encode("qoi");
   });
 }

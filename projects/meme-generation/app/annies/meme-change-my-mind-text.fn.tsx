@@ -51,20 +51,19 @@ export async function* runner({
       ctx.globalAlpha = Math.min(1, reveal);
       paintPosterText(ctx, textCanvas, corners, layout.flatWidth, layout.flatHeight);
     }
-    // PNG keeps the canvas transparent so the projected text composites over
+    // QOI keeps the canvas transparent so the projected text composites over
     // the separate poster image layer.
-    return canvas.encode("png");
+    return canvas.encode("qoi");
   };
 
+  // Of frameCount, an intro hold and then the reveal; the reveal's last frame,
+  // the settled text, ends the frames: FFS holds an annie's last frame until
+  // its layer ends.
   const introHold = Math.max(2, Math.round(frameCount * 0.12));
   const reveal = Math.max(2, Math.round(frameCount * 0.28));
-  const finalHold = Math.max(2, frameCount - introHold - reveal);
 
   const introFrame = await renderFrame(0);
   for (let i = 0; i < introHold; i++) yield introFrame;
 
   yield* tween(reveal, async ({ upper: p }) => renderFrame(easeOutBack(p)));
-
-  const finalFrame = await renderFrame(1);
-  for (let i = 0; i < finalHold; i++) yield finalFrame;
 }
