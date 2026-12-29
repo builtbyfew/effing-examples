@@ -158,10 +158,7 @@ export async function* runner({
 
   let coverImage: Awaited<ReturnType<typeof loadImage>> | null = null;
   if (coverImageUrl) {
-    const ab: ArrayBuffer = await fetch(coverImageUrl).then((r) =>
-      r.arrayBuffer(),
-    );
-    coverImage = await loadImage(new Uint8Array(ab));
+    coverImage = await loadImage(coverImageUrl);
   }
 
   let coverSx = 0,
@@ -314,7 +311,7 @@ export async function* runner({
     const { flightT, t, introAlpha, planePos, zoom, camera, toCam } =
       shotAt(frame);
 
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     const ctx = canvas.getContext("2d");
     // Everything up to the labels draws in base map coordinates through the
     // camera transform.
@@ -631,7 +628,6 @@ export async function* runner({
           </span>
         </div>
       </div>,
-      { fonts },
     );
 
     // Ripple reveal: photo floods in from the landing point

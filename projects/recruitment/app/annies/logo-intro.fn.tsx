@@ -156,7 +156,7 @@ export async function* runner({
 
     const r = (markSize / 2) * 0.84 * markScale;
 
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     await renderReactElement(
       canvas.getContext("2d"),
       <div style={{ position: "relative", width, height, display: "flex" }}>
@@ -252,7 +252,6 @@ export async function* runner({
           </div>
         </div>
       </div>,
-      { fonts },
     );
     // Flat vector shapes and text on a solid field — lossless QOI keeps edges
     // crisp.

@@ -27,7 +27,7 @@ export async function runner({
 }: RunnerArgs<PostcardPhotoProps>): ImageRunnerReturn {
   const fonts = await loadFonts([caveatSemiBold, caveatBold, dmSansBold]);
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   await renderReactElement(
     canvas.getContext("2d"),
     <Postcard
@@ -38,7 +38,6 @@ export async function runner({
       width={width}
       height={height}
     />,
-    { fonts },
   );
   return canvas.encode("jpeg");
 }

@@ -23,7 +23,7 @@ export async function runner({
   bounds: { width, height },
 }: RunnerArgs<ChatChromeProps>): ImageRunnerReturn {
   const fonts = await loadFonts([interBold, interSemiBold]);
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   await renderReactElement(
     canvas.getContext("2d"),
     <ChatChrome
@@ -32,7 +32,6 @@ export async function runner({
       width={width}
       height={height}
     />,
-    { fonts },
   );
   return canvas.encode("png");
 }

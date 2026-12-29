@@ -35,6 +35,12 @@ export const chatColors = {
   mutedText: "#8d82b5",
 };
 
+// The first character as a reader sees it, which an emoji is as a whole.
+export function contactInitial(contactName: string): string {
+  const [first] = new Intl.Segmenter().segment(contactName);
+  return first?.segment.toUpperCase() ?? "";
+}
+
 // --- Layout -------------------------------------------------------------------
 
 // Vertical chrome insets — the message stack scrolls between the header and
@@ -188,7 +194,7 @@ export function IndicatorShell({
             backgroundColor: chatColors.contactText,
             opacity: dotOpacities[d],
             marginLeft: d > 0 ? Math.round(dotSize * 0.55) : 0,
-            display: "block",
+            flexShrink: 0,
           }}
         />
       ))}
@@ -340,9 +346,10 @@ export function ChatChrome({
             fontSize: Math.round(avatarSize * 0.44),
             color: "#ffffff",
             marginRight: Math.round(min * 0.03),
+            flexShrink: 0,
           }}
         >
-          {contactName.charAt(0).toUpperCase()}
+          {contactInitial(contactName)}
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div
@@ -370,7 +377,7 @@ export function ChatChrome({
                 borderRadius: dotSize,
                 backgroundColor: "#4ade80",
                 marginRight: Math.round(dotSize * 0.8),
-                display: "block",
+                flexShrink: 0,
               }}
             />
             <div

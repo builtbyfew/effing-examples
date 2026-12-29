@@ -8,6 +8,8 @@ export function memeCaptionTextStyle(fontSize: number): React.CSSProperties {
     color: "#ffffff",
     lineHeight: 1.05,
     WebkitTextStroke: `${strokeWidth}px #000000`,
+    paintOrder: "stroke fill",
+    strokeLinejoin: "round",
     textShadow: `0 ${Math.round(strokeWidth * 0.8)}px ${strokeWidth * 2}px rgba(0,0,0,0.45)`,
   };
 }
@@ -25,7 +27,6 @@ export function MemeCaption({
     <div
       style={{
         flex: 1,
-        display: "flex",
         textAlign,
         letterSpacing: 1,
         ...memeCaptionTextStyle(fontSize),

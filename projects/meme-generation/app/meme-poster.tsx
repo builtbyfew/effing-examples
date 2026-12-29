@@ -1,10 +1,10 @@
 import {
-  Canvas,
   createCanvas,
   findLargestUsableFontSize,
   renderReactElement,
-  type FontData,
-  type SKRSContext2D,
+  type Canvas,
+  type CanvasRenderingContext2D,
+  type Fonts,
 } from "@effing/canvas";
 
 export const IMAGE_URL = "https://static.effing.dev/meme/Change-My-Mind.jpg";
@@ -97,15 +97,13 @@ export function computePosterLayout(bounds: {
 export async function renderPosterTextCanvas({
   text,
   fontSize,
-  font,
   fonts,
   flatWidth,
   flatHeight,
 }: {
   text: string;
   fontSize?: number;
-  font: FontData;
-  fonts: FontData[];
+  fonts: Fonts;
   flatWidth: number;
   flatHeight: number;
 }): Promise<Canvas> {
@@ -114,18 +112,19 @@ export async function renderPosterTextCanvas({
     fontSize ??
     findLargestUsableFontSize({
       text,
-      font,
+      fonts,
       maxWidth: Math.max(1, flatWidth - 2 * padding),
       maxHeight: Math.max(1, flatHeight - 2 * padding),
-      lineHeight: 1.15,
+      style: { fontFamily: "Roboto", fontWeight: 700, lineHeight: 1.15 },
     });
-  const canvas = createCanvas(flatWidth, flatHeight);
+  const canvas = createCanvas(flatWidth, flatHeight, { fonts });
   await renderReactElement(
     canvas.getContext("2d"),
     <div
       style={{
         width: flatWidth,
         height: flatHeight,
+        boxSizing: "border-box",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -140,7 +139,6 @@ export async function renderPosterTextCanvas({
     >
       {text}
     </div>,
-    { fonts },
   );
   return canvas;
 }
@@ -152,7 +150,7 @@ export async function renderPosterTextCanvas({
  * the poster. Caller controls opacity by setting `ctx.globalAlpha`.
  */
 export function paintPosterText(
-  ctx: SKRSContext2D,
+  ctx: CanvasRenderingContext2D,
   textCanvas: Canvas,
   corners: { TL: Point; TR: Point; BL: Point; BR: Point },
   flatWidth: number,

@@ -288,9 +288,8 @@ export async function* runner({
             Math.PI * 2 * ((cycles * (x - minX)) / (maxX - minX) - t * 3),
           );
       // Clip the sun polygon against the region below the wavy surface —
-      // computed in plain geometry (the canvas renderer has no reliable SVG
-      // clipping). Crossing chords are re-sampled along the wave so the
-      // liquid's surface actually undulates.
+      // computed in plain geometry. Crossing chords are re-sampled along the
+      // wave so the liquid's surface actually undulates.
       const depth = (p: Pt) => p.y - surfaceAt(p.x);
       const ring: { p: Pt; cross: "exit" | "entry" | null }[] = [];
       for (let i = 0; i < pts.length - 1; i++) {
@@ -361,7 +360,7 @@ export async function* runner({
 
     const markScale = (1 + 0.04 * beatP + wobble) * contract * expandS;
 
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     await renderReactElement(
       canvas.getContext("2d"),
       <div
@@ -502,7 +501,6 @@ export async function* runner({
           </g>
         </svg>
       </div>,
-      { fonts },
     );
     // Flat vector graphics + text: lossless QOI avoids JPEG fringing on the
     // white line.

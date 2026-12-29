@@ -67,7 +67,7 @@ export async function* runner({
   ]);
 
   yield* tween(frameCount, async ({ lower: p }) => {
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     const ctx = canvas.getContext("2d");
     await renderReactElement(
       ctx,
@@ -82,7 +82,6 @@ export async function* runner({
         frame={p * frameCount}
         frameCount={frameCount}
       />,
-      { fonts },
     );
     return canvas.encode("qoi");
   });

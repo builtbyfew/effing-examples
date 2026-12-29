@@ -1,4 +1,4 @@
-import type { SKRSContext2D } from "@effing/canvas";
+import type { CanvasRenderingContext2D } from "@effing/canvas";
 
 // Per-letter curved typesetting, in the spirit of classic kinetic-typography
 // job ads: a line of type rides a static arch plus a travelling wave, every
@@ -26,15 +26,15 @@ export type MeasuredLine = {
  * wrapped lines.
  */
 export function measureCurvedLine(
-  ctx: SKRSContext2D,
+  ctx: CanvasRenderingContext2D,
   text: string,
   firstWordIndex = 0,
 ): MeasuredLine {
   const glyphs: CurvedGlyph[] = [];
   let wordIndex = firstWordIndex;
   let prevWasSpace = false;
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i];
+  // Characters as a reader sees them, so none is cut in half
+  for (const { segment: char, index } of new Intl.Segmenter().segment(text)) {
     if (char === " ") {
       prevWasSpace = true;
       continue;
@@ -43,8 +43,10 @@ export function measureCurvedLine(
       wordIndex++;
       prevWasSpace = false;
     }
-    const before = ctx.measureText(text.slice(0, i)).width;
-    const through = ctx.measureText(text.slice(0, i + 1)).width;
+    const before = ctx.measureText(text.slice(0, index)).width;
+    const through = ctx.measureText(
+      text.slice(0, index + char.length),
+    ).width;
     glyphs.push({ char, x: (before + through) / 2, wordIndex });
   }
   return { glyphs, width: ctx.measureText(text).width };
@@ -54,7 +56,7 @@ export function measureCurvedLine(
  * Greedy word-wrap against a pixel budget. `ctx.font` must be set.
  */
 export function wrapWords(
-  ctx: SKRSContext2D,
+  ctx: CanvasRenderingContext2D,
   words: string[],
   maxWidth: number,
 ): string[] {
@@ -90,7 +92,7 @@ export type CurvedLineStyle = {
  * glyph wordIndex) drives per-word entrance pops — missing entries mean 1.
  */
 export function drawCurvedLine(
-  ctx: SKRSContext2D,
+  ctx: CanvasRenderingContext2D,
   line: MeasuredLine,
   centerX: number,
   baselineY: number,

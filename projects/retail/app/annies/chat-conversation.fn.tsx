@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { tween, easeOutBack, easeOutCubic, easeOutQuad } from "@effing/tween";
 import { createCanvas, renderReactElement } from "@effing/canvas";
-import type { FontData } from "@effing/canvas";
+import type { Fonts } from "@effing/canvas";
 import type { RunnerArgs, AnnieRunnerReturn } from "@effing/fn";
 import { interBold, interSemiBold, loadFonts } from "~/fonts";
 import {
@@ -13,6 +13,7 @@ import {
   chatColors,
   chatMessageSchema,
   computeChatLayout,
+  contactInitial,
   sampleConversation,
 } from "~/chat-ui";
 import type { ChatLayout, ChatMessage } from "~/chat-ui";
@@ -136,9 +137,9 @@ async function renderSprite(
   element: React.ReactElement,
   maxWidth: number,
   maxHeight: number,
-  fonts: FontData[],
+  fonts: Fonts,
 ): Promise<Sprite> {
-  const scratch = createCanvas(maxWidth, maxHeight);
+  const scratch = createCanvas(maxWidth, maxHeight, { fonts });
   const ctx = scratch.getContext("2d");
   await renderReactElement(
     ctx,
@@ -153,7 +154,6 @@ async function renderSprite(
     >
       {element}
     </div>,
-    { fonts },
   );
 
   const { data } = ctx.getImageData(0, 0, maxWidth, maxHeight);
@@ -259,7 +259,7 @@ export async function* runner({
   );
   const avatar = await renderSprite(
     <Avatar
-      initial={contactName?.charAt(0).toUpperCase() ?? ""}
+      initial={contactInitial(contactName ?? "")}
       layout={layout}
       accentColor={accentColor}
     />,

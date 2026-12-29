@@ -42,7 +42,7 @@ export async function runner({
     jetBrainsMonoBold,
   ]);
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   const ctx = canvas.getContext("2d");
 
   // A settled frame inside the hold window (built in, before the rack-focus).
@@ -58,7 +58,6 @@ export async function runner({
       frame={100}
       frameCount={165}
     />,
-    { fonts },
   );
 
   return canvas.encode("png");

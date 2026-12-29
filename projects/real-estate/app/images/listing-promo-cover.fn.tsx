@@ -33,7 +33,7 @@ export async function runner({
 }: RunnerArgs<ListingPromoCoverProps>): ImageRunnerReturn {
   const fonts = await loadFonts([manropeSemiBold, manropeBold]);
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   await renderReactElement(
     canvas.getContext("2d"),
     <div
@@ -41,7 +41,7 @@ export async function runner({
         width,
         height,
         display: "flex",
-        backgroundImage: `url(${imageUrl})`,
+        backgroundImage: `url("${imageUrl}")`,
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}
@@ -68,7 +68,6 @@ export async function runner({
         height={height}
       />
     </div>,
-    { fonts },
   );
 
   return canvas.encode("jpeg");

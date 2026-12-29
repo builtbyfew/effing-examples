@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createCanvas, registerFont } from "@effing/canvas";
+import { createCanvas } from "@effing/canvas";
 import type { AnnieRunnerReturn, RunnerArgs } from "@effing/fn";
 import { tween, easeOutBack } from "@effing/tween";
 import { baloo2ExtraBold, loadFonts } from "~/fonts";
@@ -37,8 +37,7 @@ export async function* runner({
   props: { text, frameCount, wordStagger },
   bounds: { width, height },
 }: RunnerArgs<TeamLineProps>): AnnieRunnerReturn {
-  const [fontData] = await loadFonts([baloo2ExtraBold]);
-  registerFont(fontData);
+  const fonts = await loadFonts([baloo2ExtraBold]);
   const u = Math.min(width, height);
 
   const fontSize = Math.round(u * 0.105);
@@ -46,7 +45,7 @@ export async function* runner({
   const lineHeight = fontSize * 1.3;
 
   // Wrap and measure once — only the curve phase changes per frame.
-  const measureCanvas = createCanvas(8, 8);
+  const measureCanvas = createCanvas(8, 8, { fonts });
   const measureCtx = measureCanvas.getContext("2d");
   measureCtx.font = font;
   const words = text.split(/\s+/).filter(Boolean);
@@ -65,7 +64,7 @@ export async function* runner({
     height / 2 - (lines.length * lineHeight) / 2 + fontSize * 0.78;
 
   yield* tween(frameCount, async ({ lower: t }) => {
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     const ctx = canvas.getContext("2d");
     ctx.font = font;
     ctx.fillStyle = palette.cream;

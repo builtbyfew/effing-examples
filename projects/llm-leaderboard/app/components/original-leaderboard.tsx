@@ -46,7 +46,7 @@ export type OriginalLeaderboardProps = {
   frameCount: number;
 };
 
-// Fonts this board expects to be passed to renderReactElement.
+// Fonts this board expects the canvas to have.
 export const BOARD_FONT = "JetBrains Mono";
 
 // ---------------------------------------------------------------------------
@@ -168,7 +168,7 @@ export function OriginalLeaderboard({
             width,
             height,
             backgroundImage:
-              "radial-gradient(ellipse 72% 64% at 50% 46%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.62) 100%)",
+              "radial-gradient(circle farthest-side, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.62) 100%)",
           }}
         />
 
@@ -319,7 +319,15 @@ function Header({
           paddingBottom: 16,
         }}
       >
-        <div style={{ width: COL_RANK_W, paddingLeft: RANK_PAD_L, display: "flex" }}>
+        <div
+          style={{
+            width: COL_RANK_W,
+            boxSizing: "border-box",
+            flexShrink: 0,
+            paddingLeft: RANK_PAD_L,
+            display: "flex",
+          }}
+        >
           {label("#", "flex-start")}
         </div>
         <div style={{ display: "flex", flexGrow: 1 }}>
@@ -328,6 +336,8 @@ function Header({
         <div
           style={{
             width: COL_VALUE_W,
+            boxSizing: "border-box",
+            flexShrink: 0,
             paddingLeft: VALUE_PAD_L,
             // Pull the right-aligned header off the column's right edge so it
             // lines up with the right edge of the figures below, not the bar.
@@ -338,9 +348,14 @@ function Header({
         >
           {label(valueLabel, "flex-end", VALUE_FIGURE_W)}
         </div>
-        <div style={{ width: COL_BAR_W, display: "flex" }} />
+        <div style={{ width: COL_BAR_W, flexShrink: 0 }} />
         <div
-          style={{ width: COL_SHARE_W, display: "flex", justifyContent: "flex-end" }}
+          style={{
+            width: COL_SHARE_W,
+            flexShrink: 0,
+            display: "flex",
+            justifyContent: "flex-end",
+          }}
         >
           {label(shareLabel, "flex-end")}
         </div>
@@ -405,6 +420,7 @@ function Row({
         left: 0,
         width: DW,
         height: ROW_H,
+        boxSizing: "border-box",
         display: "flex",
         flexDirection: "row",
         alignItems: "center",
@@ -422,6 +438,7 @@ function Row({
             top: (ROW_H - 96) / 2,
             width: DW - 22 - 26,
             height: 96,
+            boxSizing: "border-box",
             borderRadius: 16,
             backgroundColor: `rgba(84,227,154,${cardBgAlpha})`,
             border: `1px solid ${C.cardBorder}`,
@@ -434,7 +451,10 @@ function Row({
       {/* Rank */}
       <div
         style={{
+          position: "relative",
           width: COL_RANK_W,
+          boxSizing: "border-box",
+          flexShrink: 0,
           paddingLeft: RANK_PAD_L,
           display: "flex",
           alignItems: "center",
@@ -456,6 +476,7 @@ function Row({
       {/* Model + harness, with optional climber badge */}
       <div
         style={{
+          position: "relative",
           flexGrow: 1,
           display: "flex",
           flexDirection: "row",
@@ -491,6 +512,7 @@ function Row({
           <div
             style={{
               marginLeft: "auto",
+              flexShrink: 0,
               display: "flex",
               flexDirection: "row",
               alignItems: "center",
@@ -534,7 +556,10 @@ function Row({
       {/* Value */}
       <div
         style={{
+          position: "relative",
           width: COL_VALUE_W,
+          boxSizing: "border-box",
+          flexShrink: 0,
           paddingLeft: VALUE_PAD_L,
           display: "flex",
           alignItems: "center",
@@ -556,7 +581,9 @@ function Row({
       {/* Share bar */}
       <div
         style={{
+          position: "relative",
           width: COL_BAR_W,
+          flexShrink: 0,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -588,7 +615,9 @@ function Row({
       {/* Share % */}
       <div
         style={{
+          position: "relative",
           width: COL_SHARE_W,
+          flexShrink: 0,
           display: "flex",
           justifyContent: "flex-end",
           alignItems: "center",

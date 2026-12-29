@@ -115,7 +115,7 @@ export async function* runner({
 
   yield* tween(shownFrameCount, async (_, frame) => {
     const t = frame / frameCount;
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     await renderReactElement(
       canvas.getContext("2d"),
       <div
@@ -125,6 +125,7 @@ export async function* runner({
           left: 0,
           width,
           height,
+          boxSizing: "border-box",
           display: "flex",
           flexDirection: "column",
           alignItems: ALIGN[alignment],
@@ -197,7 +198,6 @@ export async function* runner({
           );
         })}
       </div>,
-      { fonts },
     );
     // Transparent overlay frames — QOI for alpha and crisp chip edges, and
     // fast to encode.

@@ -31,7 +31,7 @@ export async function runner({
   const style = resolveCaptionStyle(props, { fontSize: 104 });
   const fonts = await loadCaptionFonts();
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   const ctx = canvas.getContext("2d");
   await renderReactElement(
     ctx,
@@ -50,6 +50,7 @@ export async function runner({
         style={{
           width: style.fontSize * 0.9,
           height: style.fontSize * 0.08,
+          flexShrink: 0,
           borderRadius: style.fontSize,
           backgroundColor: style.highlightColor,
           marginBottom: style.fontSize * 0.45,
@@ -71,7 +72,6 @@ export async function runner({
         {props.text}
       </div>
     </div>,
-    { fonts },
   );
   return canvas.encode("png");
 }

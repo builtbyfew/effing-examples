@@ -40,7 +40,7 @@ export async function runner({
   const imageTop = useCover ? 0 : Math.floor((height - imageRenderHeight) / 2);
   const panelHeight = imageRenderHeight / 2;
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   const ctx = canvas.getContext("2d");
   await renderReactElement(
     ctx,
@@ -86,7 +86,6 @@ export async function runner({
         />
       ) : null}
     </div>,
-    { fonts },
   );
 
   return canvas.encode("jpeg");
@@ -115,6 +114,7 @@ function DrakeLabel({
         left: canvasWidth / 2,
         width: canvasWidth / 2,
         height,
+        boxSizing: "border-box",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",

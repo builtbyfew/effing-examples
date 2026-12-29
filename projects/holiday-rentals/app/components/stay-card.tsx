@@ -65,11 +65,6 @@ export function computeCardLayout(width: number, height: number) {
   const specLabelFont = round(u * 0.028);
   const specRowH = round(specIcon + specNumFont * 1.15 + specLabelFont * 1.55);
   // A bold price with a smaller "/night" unit, vertically centred on the price.
-  // We deliberately avoid `align-items: baseline` for differently-sized text here:
-  // @effing/canvas drives yoga-layout directly and registers no baseline function
-  // on text nodes (and yoga-layout 3.x's JS API exposes none), so "baseline"
-  // collapses to the line-box bottom — effectively flex-end — and won't line up
-  // text on its typographic baseline. Centring stays stable across sizes.
   const priceFont = round(u * 0.076);
   const priceUnitFont = round(u * 0.042);
   const priceRowH = round(priceFont * 1.02);

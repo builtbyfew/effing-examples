@@ -63,7 +63,7 @@ export async function runner({
   const chipFont = Math.round(u * 0.036);
   const starSize = Math.round(u * 0.05);
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   await renderReactElement(
     canvas.getContext("2d"),
     <div
@@ -73,7 +73,7 @@ export async function runner({
         height,
         display: "flex",
         backgroundColor: palette.cloud,
-        backgroundImage: `url(${imageUrl})`,
+        backgroundImage: `url("${imageUrl}")`,
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}
@@ -250,7 +250,6 @@ export async function runner({
         </div>
       </div>
     </div>,
-    { fonts },
   );
   return canvas.encode("jpeg");
 }

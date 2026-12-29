@@ -2,7 +2,6 @@ import { z } from "zod";
 import {
   createCanvas,
   findLargestUsableFontSize,
-  registerFont,
   renderReactElement,
 } from "@effing/canvas";
 import type { AnnieRunnerReturn, RunnerArgs } from "@effing/fn";
@@ -52,16 +51,15 @@ export async function* runner({
   props: { lines, frameCount, strobeWord, beat = 0.2 },
   bounds: { width, height },
 }: RunnerArgs<TitleStrobeProps>): AnnieRunnerReturn {
-  const [font] = await loadFonts([spaceGroteskBold]);
-  registerFont(font);
-  const fonts = [font];
+  const fonts = await loadFonts([spaceGroteskBold]);
 
   // One size for every line: the longest line dictates it.
   const fontSize = Math.min(
     ...lines.map((line) =>
       findLargestUsableFontSize({
         text: line.toUpperCase(),
-        font,
+        fonts,
+        style: { fontFamily: fontFamily.display, fontWeight: 700 },
         maxWidth: width * 0.84,
         maxHeight: (height * 0.6) / lines.length,
         maxFontSize: Math.round(width * 0.18),
@@ -74,13 +72,14 @@ export async function* runner({
   const wordFontSize = strobeWord
     ? findLargestUsableFontSize({
         text: strobeWord,
-        font,
+        fonts,
+        style: { fontFamily: fontFamily.display, fontWeight: 700 },
         maxWidth: width * 0.88,
         maxHeight: height * 0.42,
         maxFontSize: Math.round(width * 0.34),
       })
     : 0;
-  const measureCanvas = createCanvas(8, 8);
+  const measureCanvas = createCanvas(8, 8, { fonts });
   const measureCtx = measureCanvas.getContext("2d");
   const wordFontStyle = `700 ${wordFontSize}px "Space Grotesk"`;
   measureCtx.font = wordFontStyle;
@@ -93,7 +92,7 @@ export async function* runner({
     color: string,
     scale: number,
   ) => {
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     await renderReactElement(
       canvas.getContext("2d"),
       <div
@@ -127,7 +126,6 @@ export async function* runner({
           ))}
         </div>
       </div>,
-      { fonts },
     );
     return canvas.encode("qoi");
   };
@@ -147,7 +145,7 @@ export async function* runner({
     const grow = 1 + 0.04 * t;
 
     if (state === "word" && wordLine !== undefined) {
-      const canvas = createCanvas(width, height);
+      const canvas = createCanvas(width, height, { fonts });
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = palette.ember;
       ctx.fillRect(0, 0, width, height);

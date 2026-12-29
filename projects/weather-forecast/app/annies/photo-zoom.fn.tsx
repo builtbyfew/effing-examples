@@ -22,9 +22,7 @@ export async function* runner({
   bounds: { width, height },
 }: RunnerArgs<PhotoZoomProps>): AnnieRunnerReturn {
   // Fetch and decode the source image
-  const response = await fetch(imageUrl);
-  const imageBuffer = await response.arrayBuffer();
-  const image = await loadImage(Buffer.from(imageBuffer));
+  const image = await loadImage(imageUrl);
 
   // Generate frames with zoom effect
   yield* tween(frameCount, async ({ lower: p }) => {

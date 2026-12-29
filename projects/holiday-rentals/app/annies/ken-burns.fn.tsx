@@ -69,8 +69,7 @@ export async function* runner({
   },
   bounds: { width, height },
 }: RunnerArgs<KenBurnsProps>): AnnieRunnerReturn {
-  const response = await fetch(imageUrl);
-  const image = await loadImage(Buffer.from(await response.arrayBuffer()));
+  const image = await loadImage(imageUrl);
 
   // The largest viewport-shaped crop that fits the source — scale 1.
   const baseW = Math.min(image.width, (image.height * width) / height);

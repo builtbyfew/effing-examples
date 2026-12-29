@@ -51,7 +51,7 @@ export async function runner({
     : Math.floor((height - imageRenderHeight) / 2);
   const labelTopGap = Math.round(resolvedFontSize * 2.2);
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   const ctx = canvas.getContext("2d");
   await renderReactElement(
     ctx,
@@ -107,7 +107,6 @@ export async function runner({
         </div>
       ) : null}
     </div>,
-    { fonts },
   );
 
   return canvas.encode("jpeg");

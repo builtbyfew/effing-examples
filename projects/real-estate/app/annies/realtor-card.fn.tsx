@@ -91,8 +91,7 @@ export async function* runner({
   const fonts = await loadFonts([frauncesBold, manropeMedium, manropeSemiBold]);
   const layout = computeLayout(width, height);
   const nameWords = name.split(" ");
-  const { head, tail } = splitWordmark(company);
-  const headChars = head.split("");
+  const { headChars, tail } = splitWordmark(company);
   const eyebrowText = eyebrow.toUpperCase();
 
   // renderReactElement builds a fresh image cache on every call, so an
@@ -109,7 +108,7 @@ export async function* runner({
     // this callback suspends at the awaited renderReactElement mid-draw — so
     // the canvas must be per-frame; a shared one would be overwritten by
     // neighboring frames before this one reaches encode().
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     const ctx = canvas.getContext("2d");
     const beats = computeBeats(frame, {
       totalFrameCount,
@@ -139,7 +138,6 @@ export async function* runner({
         phone={phone}
         email={email}
       />,
-      { fonts },
     );
     drawPortraitPhoto(
       ctx,

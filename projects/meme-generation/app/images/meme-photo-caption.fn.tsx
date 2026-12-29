@@ -27,9 +27,9 @@ export async function runner({
   props: { imageUrl, caption, fontSize, offsetY, paddingX },
   bounds: { width, height },
 }: RunnerArgs<MemePhotoCaptionProps>): ImageRunnerReturn {
-  const fonts = caption ? await loadFonts([antonRegular]) : [];
+  const fonts = caption ? await loadFonts([antonRegular]) : undefined;
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   const ctx = canvas.getContext("2d");
   await renderReactElement(
     ctx,
@@ -66,7 +66,6 @@ export async function runner({
         </div>
       ) : null}
     </div>,
-    { fonts },
   );
 
   return canvas.encode("jpeg");

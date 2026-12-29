@@ -65,7 +65,11 @@ export async function* runner({
   // The banner sprite is rendered once with padding around it so its drop
   // shadow isn't clipped, then composited per frame.
   const shadowPad = Math.round(min * 0.06);
-  const sprite = createCanvas(bannerW + 2 * shadowPad, bannerH + 2 * shadowPad);
+  const sprite = createCanvas(
+    bannerW + 2 * shadowPad,
+    bannerH + 2 * shadowPad,
+    { fonts },
+  );
   await renderReactElement(
     sprite.getContext("2d"),
     <div style={{ padding: shadowPad, display: "flex" }}>
@@ -73,6 +77,7 @@ export async function* runner({
         style={{
           width: bannerW,
           height: bannerH,
+          boxSizing: "border-box",
           borderRadius: Math.round(min * 0.042),
           backgroundColor: "rgba(40, 32, 66, 0.96)",
           boxShadow: `0 ${Math.round(min * 0.015)}px ${Math.round(min * 0.045)}px rgba(0, 0, 0, 0.45)`,
@@ -179,7 +184,6 @@ export async function* runner({
         )}
       </div>
     </div>,
-    { fonts },
   );
 
   // Tap lands on the right half of the banner, where a thumb would reach.

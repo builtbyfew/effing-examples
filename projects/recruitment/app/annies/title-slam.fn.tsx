@@ -35,15 +35,15 @@ export async function* runner({
   props: { lines, frameCount, beat },
   bounds: { width, height },
 }: RunnerArgs<TitleSlamProps>): AnnieRunnerReturn {
-  const [font] = await loadFonts([spaceGroteskBold]);
-  const fonts = [font];
+  const fonts = await loadFonts([spaceGroteskBold]);
 
   const sidePad = width * 0.07;
   const fontSize = Math.min(
     ...lines.map((line) =>
       findLargestUsableFontSize({
         text: line.toUpperCase(),
-        font,
+        fonts,
+        style: { fontFamily: fontFamily.display, fontWeight: 700 },
         maxWidth: width - sidePad * 2,
         maxHeight: (height * 0.66) / lines.length,
         maxFontSize: Math.round(width * 0.17),
@@ -56,13 +56,14 @@ export async function* runner({
   yield* tween(frameCount, async ({ lower: t }) => {
     const drift = t * width * 0.008;
 
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     await renderReactElement(
       canvas.getContext("2d"),
       <div
         style={{
           width,
           height,
+          boxSizing: "border-box",
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
@@ -99,7 +100,6 @@ export async function* runner({
           );
         })}
       </div>,
-      { fonts },
     );
     return canvas.encode("qoi");
   });

@@ -38,7 +38,7 @@ export async function* runner({
   const slideDistance = height * 0.04;
 
   yield* tween(frameCount, async (_, frame) => {
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     const ctx = canvas.getContext("2d");
     await renderReactElement(
       ctx,
@@ -46,6 +46,7 @@ export async function* runner({
         style={{
           width,
           height,
+          boxSizing: "border-box",
           display: "flex",
           flexDirection: "column",
           alignItems: "flex-start",
@@ -83,7 +84,7 @@ export async function* runner({
                   borderRadius: width * 0.01,
                   backgroundColor: accentColor,
                   marginRight: width * 0.022,
-                  display: "block",
+                  flexShrink: 0,
                 }}
               />
               <div
@@ -100,7 +101,6 @@ export async function* runner({
           );
         })}
       </div>,
-      { fonts },
     );
     return canvas.encode("qoi");
   });

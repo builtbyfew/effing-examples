@@ -30,18 +30,15 @@ export async function runner({
   props: { titleLines },
   bounds: { width, height },
 }: RunnerArgs<JobCoverProps>): ImageRunnerReturn {
-  const [titleFont, scriptFont] = await loadFonts([
-    spaceGroteskBold,
-    caveatBold,
-  ]);
-  const fonts = [titleFont, scriptFont];
+  const fonts = await loadFonts([spaceGroteskBold, caveatBold]);
   const u = Math.min(width, height);
 
   const fontSize = Math.min(
     ...titleLines.map((line) =>
       findLargestUsableFontSize({
         text: line.toUpperCase(),
-        font: titleFont,
+        fonts,
+        style: { fontFamily: fontFamily.display, fontWeight: 700 },
         maxWidth: width * 0.8,
         maxHeight: (height * 0.42) / titleLines.length,
         maxFontSize: Math.round(width * 0.15),
@@ -49,7 +46,7 @@ export async function runner({
     ),
   );
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   await renderReactElement(
     canvas.getContext("2d"),
     <div
@@ -97,7 +94,6 @@ export async function runner({
         Apply now
       </div>
     </div>,
-    { fonts },
   );
   return canvas.encode("png");
 }

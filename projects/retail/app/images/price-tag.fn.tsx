@@ -25,7 +25,7 @@ export async function runner({
   const fonts = await loadFonts([interBold, interSemiBold]);
   const base = Math.min(width, height);
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   const ctx = canvas.getContext("2d");
 
   await renderReactElement(
@@ -89,7 +89,6 @@ export async function runner({
         )}
       </div>
     </div>,
-    { fonts },
   );
 
   return canvas.encode("png");

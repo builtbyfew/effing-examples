@@ -82,7 +82,7 @@ export async function* runner({
       if (t >= words[i]!.start) activeIndex = i;
     }
 
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     const ctx = canvas.getContext("2d");
     await renderReactElement(
       ctx,
@@ -99,7 +99,6 @@ export async function* runner({
         width={width}
         height={height}
       />,
-      { fonts },
     );
     return canvas.encode("qoi");
   });

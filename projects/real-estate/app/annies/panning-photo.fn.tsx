@@ -74,8 +74,7 @@ export async function* runner({
   },
   bounds: { width, height },
 }: RunnerArgs<PanningPhotoProps>): AnnieRunnerReturn {
-  const response = await fetch(imageUrl);
-  const image = await loadImage(Buffer.from(await response.arrayBuffer()));
+  const image = await loadImage(imageUrl);
   const ease = EASING_FNS[easing];
   const activeSpan = 1 - holdFractionStart - holdFractionEnd;
 

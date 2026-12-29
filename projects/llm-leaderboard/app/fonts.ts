@@ -1,30 +1,24 @@
-import type { FontData } from "@effing/canvas";
+import { loadFonts as loadFontFiles } from "@effing/canvas";
+import type { Fonts, FontSource } from "@effing/canvas";
 
-export type { FontData };
+export type { FontSource };
 
-export type Font = () => Promise<FontData>;
+const loaded = new Map<string, Promise<Fonts>>();
 
 /**
- * Load multiple fonts in parallel
+ * Loads fonts to give to `createCanvas`. It keeps them, so the next render
+ * with the same ones doesn't have to wait.
  */
-export async function loadFonts(fonts: Font[]): Promise<FontData[]> {
-  return Promise.all(fonts.map((font) => font()));
-}
-
-// Font cache to avoid re-fetching
-const fontCache = new Map<string, Promise<ArrayBuffer>>();
-
-async function fetchFont(url: string): Promise<ArrayBuffer> {
-  if (!fontCache.has(url)) {
-    fontCache.set(
-      url,
-      fetch(url).then((res) => {
-        if (!res.ok) throw new Error(`Failed to fetch font: ${url}`);
-        return res.arrayBuffer();
-      }),
-    );
+export function loadFonts(fonts: FontSource[]): Promise<Fonts> {
+  const key = JSON.stringify(fonts);
+  let loading = loaded.get(key);
+  if (!loading) {
+    loading = loadFontFiles(fonts);
+    loaded.set(key, loading);
+    // A download that failed is tried again the next time
+    loading.catch(() => loaded.delete(key));
   }
-  return fontCache.get(url)!;
+  return loading;
 }
 
 // Google Fonts URLs - fetched from Google Fonts CSS2 API
@@ -33,134 +27,101 @@ const GOOGLE_FONTS_BASE = "https://fonts.gstatic.com/s";
 /**
  * Inter Semi-Bold (600)
  */
-export const interSemiBold: Font = async () => ({
-  name: "Inter",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf`,
-  ),
+export const interSemiBold: FontSource = {
+  family: "Inter",
+  src: `${GOOGLE_FONTS_BASE}/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf`,
   weight: 600,
-  style: "normal",
-});
+};
 
 /**
  * Inter Bold (700)
  */
-export const interBold: Font = async () => ({
-  name: "Inter",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf`,
-  ),
+export const interBold: FontSource = {
+  family: "Inter",
+  src: `${GOOGLE_FONTS_BASE}/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf`,
   weight: 700,
-  style: "normal",
-});
+};
 
 /**
  * Roboto Regular (400)
  */
-export const robotoRegular: Font = async () => ({
-  name: "Roboto",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/roboto/v50/KFOMCnqEu92Fr1ME7kSn66aGLdTylUAMQXC89YmC2DPNWubEbWmT.ttf`,
-  ),
+export const robotoRegular: FontSource = {
+  family: "Roboto",
+  src: `${GOOGLE_FONTS_BASE}/roboto/v50/KFOMCnqEu92Fr1ME7kSn66aGLdTylUAMQXC89YmC2DPNWubEbWmT.ttf`,
   weight: 400,
-  style: "normal",
-});
+};
 
 /**
  * Roboto Bold (700)
  */
-export const robotoBold: Font = async () => ({
-  name: "Roboto",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/roboto/v50/KFOMCnqEu92Fr1ME7kSn66aGLdTylUAMQXC89YmC2DPNWuYjammT.ttf`,
-  ),
+export const robotoBold: FontSource = {
+  family: "Roboto",
+  src: `${GOOGLE_FONTS_BASE}/roboto/v50/KFOMCnqEu92Fr1ME7kSn66aGLdTylUAMQXC89YmC2DPNWuYjammT.ttf`,
   weight: 700,
-  style: "normal",
-});
+};
 
 /**
  * Open Sans Regular (400)
  */
-export const openSansRegular: Font = async () => ({
-  name: "Open Sans",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/opensans/v44/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVZyOOSr4dVJWUgsjZ0C4n.ttf`,
-  ),
+export const openSansRegular: FontSource = {
+  family: "Open Sans",
+  src: `${GOOGLE_FONTS_BASE}/opensans/v44/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVZyOOSr4dVJWUgsjZ0C4n.ttf`,
   weight: 400,
-  style: "normal",
-});
+};
 
 /**
  * Open Sans Semi-Bold (600)
  */
-export const openSansSemiBold: Font = async () => ({
-  name: "Open Sans",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/opensans/v44/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVZyOOSr4dVJWUgsgH1y4n.ttf`,
-  ),
+export const openSansSemiBold: FontSource = {
+  family: "Open Sans",
+  src: `${GOOGLE_FONTS_BASE}/opensans/v44/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVZyOOSr4dVJWUgsgH1y4n.ttf`,
   weight: 600,
-  style: "normal",
-});
+};
 
 /**
  * Open Sans Bold (700)
  */
-export const openSansBold: Font = async () => ({
-  name: "Open Sans",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/opensans/v44/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVZyOOSr4dVJWUgsg-1y4n.ttf`,
-  ),
+export const openSansBold: FontSource = {
+  family: "Open Sans",
+  src: `${GOOGLE_FONTS_BASE}/opensans/v44/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVZyOOSr4dVJWUgsg-1y4n.ttf`,
   weight: 700,
-  style: "normal",
-});
+};
 
 /**
  * JetBrains Mono Regular (400) — the leaderboard's body/label monospace.
  */
-export const jetBrainsMonoRegular: Font = async () => ({
-  name: "JetBrains Mono",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKxjPVmSsac.ttf`,
-  ),
+export const jetBrainsMonoRegular: FontSource = {
+  family: "JetBrains Mono",
+  src: `${GOOGLE_FONTS_BASE}/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKxjPVmSsac.ttf`,
   weight: 400,
-  style: "normal",
-});
+};
 
 /**
  * JetBrains Mono Medium (500)
  */
-export const jetBrainsMonoMedium: Font = async () => ({
-  name: "JetBrains Mono",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8-qxjPVmSsac.ttf`,
-  ),
+export const jetBrainsMonoMedium: FontSource = {
+  family: "JetBrains Mono",
+  src: `${GOOGLE_FONTS_BASE}/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8-qxjPVmSsac.ttf`,
   weight: 500,
-  style: "normal",
-});
+};
 
 /**
  * JetBrains Mono Bold (700) — model names, ranks, and figures.
  */
-export const jetBrainsMonoBold: Font = async () => ({
-  name: "JetBrains Mono",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8L6tjPVmSsac.ttf`,
-  ),
+export const jetBrainsMonoBold: FontSource = {
+  family: "JetBrains Mono",
+  src: `${GOOGLE_FONTS_BASE}/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8L6tjPVmSsac.ttf`,
   weight: 700,
-  style: "normal",
-});
+};
 
 /**
  * JetBrains Mono ExtraBold (800) — the "Leaderboard" wordmark.
  */
-export const jetBrainsMonoExtraBold: Font = async () => ({
-  name: "JetBrains Mono",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8SKtjPVmSsac.ttf`,
-  ),
+export const jetBrainsMonoExtraBold: FontSource = {
+  family: "JetBrains Mono",
+  src: `${GOOGLE_FONTS_BASE}/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8SKtjPVmSsac.ttf`,
   weight: 800,
-  style: "normal",
-});
+};
 
 // ---------------------------------------------------------------------------
 // The "Slick" leaderboard's typeface system (the fancy variant).
@@ -174,74 +135,56 @@ export const jetBrainsMonoExtraBold: Font = async () => ({
 /**
  * Fraunces 72pt Display, SemiBold (700) — the Slick headline wordmark.
  */
-export const frauncesDisplay700: Font = async () => ({
-  name: "Fraunces",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/fraunces/v38/6NUh8FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0K7iN7hzFUPJH58njr1a03gg7S2nfgRYIcUByjDvTUhUo.ttf`,
-  ),
+export const frauncesDisplay700: FontSource = {
+  family: "Fraunces",
+  src: `${GOOGLE_FONTS_BASE}/fraunces/v38/6NUh8FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0K7iN7hzFUPJH58njr1a03gg7S2nfgRYIcUByjDvTUhUo.ttf`,
   weight: 700,
-  style: "normal",
-});
+};
 
 /**
  * Fraunces 72pt Display, Black (900) — heaviest headline cut, if more punch is wanted.
  */
-export const frauncesDisplay900: Font = async () => ({
-  name: "Fraunces",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/fraunces/v38/6NUh8FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0K7iN7hzFUPJH58njr1a03gg7S2nfgRYIcHhyjDvTUhUo.ttf`,
-  ),
+export const frauncesDisplay900: FontSource = {
+  family: "Fraunces",
+  src: `${GOOGLE_FONTS_BASE}/fraunces/v38/6NUh8FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0K7iN7hzFUPJH58njr1a03gg7S2nfgRYIcHhyjDvTUhUo.ttf`,
   weight: 900,
-  style: "normal",
-});
+};
 
 /**
  * Bricolage Grotesque Regular (400) — Slick harness sub-labels & meta.
  */
-export const bricolage400: Font = async () => ({
-  name: "Bricolage Grotesque",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/bricolagegrotesque/v9/3y9U6as8bTXq_nANBjzKo3IeZx8z6up5BeSl5jBNz_19PpbpMXuECpwUxJBOm_OJWiaaD30YfKfjZZoLvRviyM0vtewI.ttf`,
-  ),
+export const bricolage400: FontSource = {
+  family: "Bricolage Grotesque",
+  src: `${GOOGLE_FONTS_BASE}/bricolagegrotesque/v9/3y9U6as8bTXq_nANBjzKo3IeZx8z6up5BeSl5jBNz_19PpbpMXuECpwUxJBOm_OJWiaaD30YfKfjZZoLvRviyM0vtewI.ttf`,
   weight: 400,
-  style: "normal",
-});
+};
 
 /**
  * Bricolage Grotesque SemiBold (600) — Slick eyebrow & column labels.
  */
-export const bricolage600: Font = async () => ({
-  name: "Bricolage Grotesque",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/bricolagegrotesque/v9/3y9U6as8bTXq_nANBjzKo3IeZx8z6up5BeSl5jBNz_19PpbpMXuECpwUxJBOm_OJWiaaD30YfKfjZZoLvcXlyM0vtewI.ttf`,
-  ),
+export const bricolage600: FontSource = {
+  family: "Bricolage Grotesque",
+  src: `${GOOGLE_FONTS_BASE}/bricolagegrotesque/v9/3y9U6as8bTXq_nANBjzKo3IeZx8z6up5BeSl5jBNz_19PpbpMXuECpwUxJBOm_OJWiaaD30YfKfjZZoLvcXlyM0vtewI.ttf`,
   weight: 600,
-  style: "normal",
-});
+};
 
 /**
  * Bricolage Grotesque Bold (700) — Slick model names.
  */
-export const bricolage700: Font = async () => ({
-  name: "Bricolage Grotesque",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/bricolagegrotesque/v9/3y9U6as8bTXq_nANBjzKo3IeZx8z6up5BeSl5jBNz_19PpbpMXuECpwUxJBOm_OJWiaaD30YfKfjZZoLvfzlyM0vtewI.ttf`,
-  ),
+export const bricolage700: FontSource = {
+  family: "Bricolage Grotesque",
+  src: `${GOOGLE_FONTS_BASE}/bricolagegrotesque/v9/3y9U6as8bTXq_nANBjzKo3IeZx8z6up5BeSl5jBNz_19PpbpMXuECpwUxJBOm_OJWiaaD30YfKfjZZoLvfzlyM0vtewI.ttf`,
   weight: 700,
-  style: "normal",
-});
+};
 
 /**
  * Bricolage Grotesque ExtraBold (800) — Slick emphasis.
  */
-export const bricolage800: Font = async () => ({
-  name: "Bricolage Grotesque",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/bricolagegrotesque/v9/3y9U6as8bTXq_nANBjzKo3IeZx8z6up5BeSl5jBNz_19PpbpMXuECpwUxJBOm_OJWiaaD30YfKfjZZoLvZvlyM0vtewI.ttf`,
-  ),
+export const bricolage800: FontSource = {
+  family: "Bricolage Grotesque",
+  src: `${GOOGLE_FONTS_BASE}/bricolagegrotesque/v9/3y9U6as8bTXq_nANBjzKo3IeZx8z6up5BeSl5jBNz_19PpbpMXuECpwUxJBOm_OJWiaaD30YfKfjZZoLvZvlyM0vtewI.ttf`,
   weight: 800,
-  style: "normal",
-});
+};
 
 // ---------------------------------------------------------------------------
 // The "Flap" leaderboard's typeface (the split-flap / Solari departure board).
@@ -254,23 +197,17 @@ export const bricolage800: Font = async () => ({
 /**
  * Space Mono Regular (400) — Flap board labels & engraving.
  */
-export const spaceMono400: Font = async () => ({
-  name: "Space Mono",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/spacemono/v17/i7dPIFZifjKcF5UAWdDRUEZ2Qlq6.ttf`,
-  ),
+export const spaceMono400: FontSource = {
+  family: "Space Mono",
+  src: `${GOOGLE_FONTS_BASE}/spacemono/v17/i7dPIFZifjKcF5UAWdDRUEZ2Qlq6.ttf`,
   weight: 400,
-  style: "normal",
-});
+};
 
 /**
  * Space Mono Bold (700) — the Flap board's tile glyphs.
  */
-export const spaceMono700: Font = async () => ({
-  name: "Space Mono",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/spacemono/v17/i7dMIFZifjKcF5UAWdDRaPpZYFKQGQyU.ttf`,
-  ),
+export const spaceMono700: FontSource = {
+  family: "Space Mono",
+  src: `${GOOGLE_FONTS_BASE}/spacemono/v17/i7dMIFZifjKcF5UAWdDRaPpZYFKQGQyU.ttf`,
   weight: 700,
-  style: "normal",
-});
+};

@@ -37,7 +37,6 @@ export async function runner({
         return renderPosterTextCanvas({
           text,
           fontSize,
-          font: fonts[0],
           fonts,
           flatWidth: layout.flatWidth,
           flatHeight: layout.flatHeight,
@@ -62,7 +61,6 @@ export async function runner({
         }}
       />
     </div>,
-    { fonts: [] },
   );
 
   const [, textCanvas] = await Promise.all([renderPromise, textCanvasPromise]);

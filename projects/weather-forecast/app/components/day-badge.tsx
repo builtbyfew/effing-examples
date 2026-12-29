@@ -23,6 +23,7 @@ export function DayBadge({ dateLabel, width, height }: DayBadgeProps) {
         left: 0,
         width,
         height,
+        boxSizing: "border-box",
         display: "flex",
         alignItems: "flex-start",
         justifyContent: "flex-start",

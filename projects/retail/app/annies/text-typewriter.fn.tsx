@@ -1,18 +1,17 @@
 import { z } from "zod";
 import { interBold, openSansSemiBold, robotoBold, loadFonts } from "~/fonts";
-import type { Font } from "~/fonts";
+import type { FontSource } from "~/fonts";
 import { tween } from "@effing/tween";
 import { createCanvas, renderReactElement } from "@effing/canvas";
 import type { RunnerArgs, AnnieRunnerReturn } from "@effing/fn";
 
 const fontFamilySchema = z.enum(["Inter", "Roboto", "Open Sans"]);
 
-// The loaded font and CSS weight for each allowed family — the renderer
-// matches fonts by family/weight/style, so the weight set on the text must
-// be the weight that was loaded (our Open Sans is 600, not bold).
+// The font for each allowed family, and its CSS weight (our Open Sans is 600,
+// not bold).
 const fontsByFamily: Record<
   z.infer<typeof fontFamilySchema>,
-  { font: Font; fontWeight: number }
+  { font: FontSource; fontWeight: number }
 > = {
   Inter: { font: interBold, fontWeight: 700 },
   Roboto: { font: robotoBold, fontWeight: 700 },
@@ -57,17 +56,24 @@ export async function* runner({
   const { font, fontWeight } = fontsByFamily[fontFamily];
   const fonts = await loadFonts([font]);
 
+  // The characters as a reader sees them: an emoji takes several places in the
+  // string, and half of one can't be drawn
+  const characters = Array.from(
+    new Intl.Segmenter().segment(text),
+    ({ segment }) => segment,
+  );
+
   if (!typingFrameCount) {
-    typingFrameCount = text.length * 3;
+    typingFrameCount = characters.length * 3;
   }
 
   // Typing phase. Sampling at the frame's end (`upper`) makes the final
   // frame reach exactly 1.0, so the whole text is shown by the end of the
   // phase — `lower` never reaches 1 and would leave characters pending.
   yield* tween(typingFrameCount, async ({ upper: p }) => {
-    const charsShown = Math.floor(p * text.length);
-    const textToShow = text.slice(0, charsShown);
-    const canvas = createCanvas(width, height);
+    const charsShown = Math.floor(p * characters.length);
+    const textToShow = characters.slice(0, charsShown).join("");
+    const canvas = createCanvas(width, height, { fonts });
     const ctx = canvas.getContext("2d");
     await renderReactElement(
       ctx,
@@ -81,7 +87,6 @@ export async function* runner({
         verticalAlignment={verticalAlignment}
         cursorShown={true}
       />,
-      { fonts },
     );
     return canvas.encode("qoi");
   });
@@ -101,7 +106,7 @@ export async function* runner({
   }
   yield* tween(frameCount, async (_, frame) => {
     const cursorShown = cursorShownAt(frame);
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     const ctx = canvas.getContext("2d");
     await renderReactElement(
       ctx,
@@ -115,7 +120,6 @@ export async function* runner({
         verticalAlignment={verticalAlignment}
         cursorShown={cursorShown}
       />,
-      { fonts },
     );
     return canvas.encode("qoi");
   });
@@ -167,10 +171,7 @@ export function TextTypewriterOverlay({
           fontWeight,
           color: fontColor,
           display: "flex",
-          flexDirection: "row",
           alignItems: "center",
-          justifyContent: "center",
-          textAlign: horizontalAlignment,
           whiteSpace: "nowrap",
         }}
       >
@@ -179,10 +180,8 @@ export function TextTypewriterOverlay({
           style={{
             height: fontSize,
             width: 3,
-            display: "block",
             backgroundColor: fontColor,
             marginLeft: 4,
-            verticalAlign: "middle",
             opacity: Number(cursorShown),
           }}
         />

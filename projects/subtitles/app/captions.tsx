@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { FontData } from "@effing/canvas";
+import type { Fonts } from "@effing/canvas";
 import { interBlack, loadFonts } from "~/fonts";
 
 // The TikTok-style caption look: chunky uppercase words with a thick
@@ -53,7 +53,7 @@ export function resolveCaptionStyle(
 }
 
 /** The fonts CaptionOverlay renders with (Inter Black, weight 900). */
-export async function loadCaptionFonts(): Promise<FontData[]> {
+export async function loadCaptionFonts(): Promise<Fonts> {
   return loadFonts([interBlack]);
 }
 
@@ -149,6 +149,8 @@ export function CaptionOverlay({
                 color: isActive ? highlightTextColor : textColor,
                 textTransform: "uppercase",
                 WebkitTextStroke: `${Math.round(fontSize * 0.14)}px ${outlineColor}`,
+                paintOrder: "stroke fill",
+                strokeLinejoin: "round",
                 textShadow: `0 ${fontSize * 0.06}px ${fontSize * 0.16}px rgba(0, 0, 0, 0.55)`,
               }}
             >

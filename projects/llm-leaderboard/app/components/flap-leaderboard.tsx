@@ -49,7 +49,7 @@ export type FlapLeaderboardProps = {
   frame: number;
 };
 
-// Fonts this board expects to be passed to renderReactElement.
+// Fonts this board expects the canvas to have.
 export const FLAP_FONTS = { mono: "Space Mono" } as const;
 
 // ---------------------------------------------------------------------------
@@ -677,7 +677,7 @@ export function FlapLeaderboard({
               width: ROW_INNER_W + 28,
               height: TH + 20,
               borderRadius: 12,
-              backgroundImage: `radial-gradient(ellipse 70% 120% at 50% 50%, rgba(${AMBER_RGB},0.16) 0%, rgba(${AMBER_RGB},0) 72%)`,
+              backgroundImage: `radial-gradient(circle farthest-side, rgba(${AMBER_RGB},0.16) 0%, rgba(${AMBER_RGB},0) 72%)`,
               display: "flex",
             }}
           />
@@ -722,7 +722,7 @@ export function FlapLeaderboard({
 }
 
 // ---------------------------------------------------------------------------
-// Backdrop: deep warm dark with a soft overhead glow and a seating vignette.
+// Backdrop: deep warm dark with a soft central glow and a seating vignette.
 // ---------------------------------------------------------------------------
 function Backdrop({ width, height }: { width: number; height: number }) {
   const fill = (image: string) => (
@@ -750,13 +750,13 @@ function Backdrop({ width, height }: { width: number; height: number }) {
       }}
     >
       {fill(
-        `radial-gradient(ellipse 120% 90% at 50% -8%, #181310 0%, #100c09 46%, #090706 100%)`,
+        `radial-gradient(circle farthest-side, #181310 0%, #100c09 46%, #090706 100%)`,
       )}
       {fill(
-        `radial-gradient(ellipse 80% 60% at 50% 40%, rgba(255,196,120,0.05) 0%, rgba(255,196,120,0) 70%)`,
+        `radial-gradient(circle farthest-side, rgba(255,196,120,0.05) 0%, rgba(255,196,120,0) 70%)`,
       )}
       {fill(
-        `radial-gradient(ellipse 96% 90% at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 62%, rgba(0,0,0,0.66) 100%)`,
+        `radial-gradient(circle farthest-side, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 62%, rgba(0,0,0,0.66) 100%)`,
       )}
     </div>
   );
@@ -776,7 +776,7 @@ function Housing() {
         height: 11,
         borderRadius: 999,
         backgroundImage:
-          "radial-gradient(ellipse 120% 120% at 35% 30%, #4a443a 0%, #221e18 70%, #15110c 100%)",
+          "radial-gradient(circle farthest-side, #4a443a 0%, #221e18 70%, #15110c 100%)",
         boxShadow:
           "inset 0 1px 1px rgba(255,235,200,0.25), 0 1px 2px rgba(0,0,0,0.6)",
         display: "flex",
@@ -791,6 +791,7 @@ function Housing() {
         top: HOUSING_TOP,
         width: HOUSING_W,
         height: HOUSING_H,
+        boxSizing: "border-box",
         borderRadius: 18,
         backgroundImage: "linear-gradient(180deg, #211d18 0%, #17130f 100%)",
         border: "1px solid #2d2720",
@@ -863,7 +864,7 @@ function Header({
             backgroundColor: `rgb(${AMBER_RGB})`,
             boxShadow: `0 0 13px rgba(${AMBER_RGB},0.9)`,
             marginRight: 18,
-            display: "flex",
+            flexShrink: 0,
           }}
         />
         <div
