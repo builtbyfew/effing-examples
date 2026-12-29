@@ -10,6 +10,7 @@ import {
   TimestampChip,
   chatMessageSchema,
   computeChatLayout,
+  contactInitial,
   sampleConversation,
 } from "~/chat-ui";
 
@@ -45,9 +46,9 @@ export async function runner({
 }: RunnerArgs<ChatCoverProps>): ImageRunnerReturn {
   const fonts = await loadFonts([interBold, interSemiBold]);
   const layout = computeChatLayout(width, height);
-  const initial = contactName.charAt(0).toUpperCase();
+  const initial = contactInitial(contactName);
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   await renderReactElement(
     canvas.getContext("2d"),
     <div style={{ width, height, display: "flex" }}>
@@ -170,7 +171,6 @@ export async function runner({
         )}
       </div>
     </div>,
-    { fonts },
   );
 
   return canvas.encode("jpeg");

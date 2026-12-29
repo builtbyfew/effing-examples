@@ -31,6 +31,7 @@ export function TemperatureDisplay({
         left: 0,
         width,
         height,
+        boxSizing: "border-box",
         display: "flex",
         flexDirection: "column",
         alignItems: "flex-start",

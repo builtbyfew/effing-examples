@@ -64,7 +64,7 @@ export async function* runner({
     const lockupIn = easeOutCubic(clamp01((t - 2 * beat) / 0.16));
     const wobble = Math.sin(t * Math.PI * 3) * 1.2;
 
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     await renderReactElement(
       canvas.getContext("2d"),
       <div style={{ position: "relative", width, height, display: "flex" }}>
@@ -156,7 +156,6 @@ export async function* runner({
           <SparkLockup markSize={u * 0.055} />
         </div>
       </div>,
-      { fonts },
     );
     return canvas.encode("qoi");
   });

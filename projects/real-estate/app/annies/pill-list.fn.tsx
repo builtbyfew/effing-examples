@@ -61,7 +61,7 @@ export async function* runner({
   const frameCount = Math.min(totalFrameCount, settledFrame + 1);
 
   yield* tween(frameCount, async (_interval, frame) => {
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     await renderReactElement(
       canvas.getContext("2d"),
       <PillListOverlay
@@ -73,7 +73,6 @@ export async function* runner({
         width={width}
         height={height}
       />,
-      { fonts },
     );
     return canvas.encode("qoi");
   });
@@ -153,6 +152,7 @@ export function PillListOverlay({
         left: 0,
         width,
         height,
+        boxSizing: "border-box",
         display: "flex",
         flexDirection: "column",
         alignItems: ALIGN_ITEMS[horizontalAlignment],

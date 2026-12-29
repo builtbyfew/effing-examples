@@ -42,12 +42,14 @@ export async function* runner({
 }: RunnerArgs<MemeTopBottomCaptionProps>): AnnieRunnerReturn {
   const fonts = await loadFonts([antonRegular]);
 
-  // Tokenise into words so flex-wrap breaks between words, not mid-word.
+  // Tokenise into words so flex-wrap breaks between words, not mid-word, and
+  // the words into characters as a reader sees them, so emoji stay whole.
+  const segmenter = new Intl.Segmenter();
   const words = text
     .toUpperCase()
     .split(/\s+/)
     .filter(Boolean)
-    .map((w) => Array.from(w));
+    .map((w) => Array.from(segmenter.segment(w), ({ segment }) => segment));
   const totalLetters = words.reduce((acc, w) => acc + w.length, 0);
 
   // Each letter falls ~1.5 line-heights into place — far enough to read as a
@@ -91,7 +93,7 @@ export async function* runner({
   const reveal = Math.max(2, Math.round(frameCount * revealFrac));
 
   const renderFrame = async (overall: number): Promise<Buffer> => {
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     const ctx = canvas.getContext("2d");
 
     let letterIndex = 0;
@@ -133,7 +135,6 @@ export async function* runner({
           <div style={captionStyle}>{renderedWords}</div>
         </div>
       </div>,
-      { fonts },
     );
     // QOI keeps the transparent areas around the caption so this annie
     // composites cleanly over the image layer underneath.

@@ -32,8 +32,7 @@ export async function runner({
   },
   bounds: { width, height },
 }: RunnerArgs<PannedPhotoProps>): ImageRunnerReturn {
-  const response = await fetch(imageUrl);
-  const image = await loadImage(Buffer.from(await response.arrayBuffer()));
+  const image = await loadImage(imageUrl);
 
   const { sx, sy, sw, sh } = computePanCrop({
     imageWidth: image.width,

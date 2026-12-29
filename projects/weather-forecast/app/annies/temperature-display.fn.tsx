@@ -39,7 +39,7 @@ export async function* runner({
   const hold = frameCount - counting;
 
   async function renderFrame(displayTemperature: number) {
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     const ctx = canvas.getContext("2d");
     await renderReactElement(
       ctx,
@@ -50,7 +50,6 @@ export async function* runner({
         width={width}
         height={height}
       />,
-      { fonts },
     );
     return canvas.encode("qoi");
   }

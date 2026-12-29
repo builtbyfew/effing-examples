@@ -57,7 +57,6 @@ export async function* runner({
           />
         </div>
       </div>,
-      { fonts: [] },
     );
     return canvas.encode("qoi");
   });

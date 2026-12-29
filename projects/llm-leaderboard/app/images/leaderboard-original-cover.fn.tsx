@@ -38,7 +38,7 @@ export async function runner({
     jetBrainsMonoExtraBold,
   ]);
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   const ctx = canvas.getContext("2d");
 
   // A settled frame inside the hold window (built in, before the fade-out).
@@ -54,7 +54,6 @@ export async function runner({
       frame={90}
       frameCount={150}
     />,
-    { fonts },
   );
 
   return canvas.encode("png");

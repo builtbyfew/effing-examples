@@ -58,7 +58,7 @@ export async function runner({
   ]);
   const layout = computeCardLayout(width, height);
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   await renderReactElement(
     canvas.getContext("2d"),
     <StayCard
@@ -67,7 +67,6 @@ export async function runner({
       part={part}
       ratingFill={ratingFill}
     />,
-    { fonts },
   );
 
   // The opaque card surface is JPEG; the transparent content parts are PNG.

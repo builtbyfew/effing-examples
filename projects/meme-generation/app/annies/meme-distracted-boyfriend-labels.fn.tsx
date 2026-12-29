@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type { RunnerArgs, AnnieRunnerReturn } from "@effing/fn";
-import { createCanvas, renderReactElement } from "@effing/canvas";
+import { createCanvas, renderReactElement, type Fonts } from "@effing/canvas";
 import { tween, easeOutBack } from "@effing/tween";
-import { loadFonts, antonRegular, type FontData } from "~/fonts";
+import { loadFonts, antonRegular } from "~/fonts";
 import { MemeCaption } from "~/meme-caption";
 
 // Source-image aspect, used only to position the labels relative to the
@@ -123,7 +123,7 @@ type FrameLayout = {
   imageRenderHeight: number;
   imageTop: number;
   labelTopGap: number;
-  fonts: FontData[];
+  fonts: Fonts;
   otherWoman: number;
   boyfriend: number;
   girlfriend: number;
@@ -146,7 +146,7 @@ async function renderMemeFrame({
   boyfriend,
   girlfriend,
 }: FrameLayout) {
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   const ctx = canvas.getContext("2d");
   await renderReactElement(
     ctx,
@@ -186,7 +186,6 @@ async function renderMemeFrame({
         </RevealSlot>
       </div>
     </div>,
-    { fonts },
   );
   // QOI keeps the canvas transparent so the labels composite over the
   // separate image background layer.

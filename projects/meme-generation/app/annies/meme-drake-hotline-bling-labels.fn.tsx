@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type { RunnerArgs, AnnieRunnerReturn } from "@effing/fn";
-import { createCanvas, renderReactElement } from "@effing/canvas";
+import { createCanvas, renderReactElement, type Fonts } from "@effing/canvas";
 import { tween } from "@effing/tween";
-import { loadFonts, robotoBold, type FontData } from "~/fonts";
+import { loadFonts, robotoBold } from "~/fonts";
 
 // Source-image aspect, used only to position the panel labels relative to
 // the letterboxed image. The image itself is composed in by a separate layer.
@@ -26,7 +26,11 @@ function buildDecodingText(
   lockProgress: number,
   tick: number,
 ): string {
-  const chars = Array.from(text);
+  // Characters as a reader sees them, so emoji and accents stay whole
+  const chars = Array.from(
+    new Intl.Segmenter().segment(text),
+    ({ segment }) => segment,
+  );
   const lockedCount = Math.floor(lockProgress * chars.length);
   return chars
     .map((ch, i) => (i < lockedCount ? ch : scrambleChar(ch, tick, i)))
@@ -143,7 +147,7 @@ type FrameLayout = {
   imageRenderHeight: number;
   imageTop: number;
   panelHeight: number;
-  fonts: FontData[];
+  fonts: Fonts;
   rejectProgress: number;
   approveProgress: number;
   tick: number;
@@ -164,7 +168,7 @@ async function renderMemeFrame({
   approveProgress,
   tick,
 }: FrameLayout) {
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   const ctx = canvas.getContext("2d");
   await renderReactElement(
     ctx,
@@ -190,7 +194,6 @@ async function renderMemeFrame({
         />
       ) : null}
     </div>,
-    { fonts },
   );
   // QOI keeps the canvas transparent so the labels composite over the
   // separate image background layer.
@@ -222,6 +225,7 @@ function DrakeLabel({
         left: canvasWidth / 2,
         width: canvasWidth / 2,
         height,
+        boxSizing: "border-box",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",

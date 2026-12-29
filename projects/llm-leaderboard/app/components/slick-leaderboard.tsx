@@ -64,7 +64,7 @@ export type SlickLeaderboardProps = {
   frameCount: number;
 };
 
-// Fonts this board expects to be passed to renderReactElement.
+// Fonts this board expects the canvas to have.
 export const SLICK_FONTS = {
   serif: "Fraunces",
   sans: "Bricolage Grotesque",
@@ -98,21 +98,21 @@ const medalFor = (rank: number): Medal =>
 const MEDAL = {
   gold: {
     rim: "linear-gradient(145deg, #fbe9b0 0%, #e0a53c 52%, #a06d1c 100%)",
-    face: "radial-gradient(ellipse 130% 130% at 34% 24%, #fff5d4 0%, #eac162 46%, #bd862c 100%)",
+    face: "radial-gradient(circle farthest-side, #fff5d4 0%, #eac162 46%, #bd862c 100%)",
     edge: "rgba(120,86,24,0.9)",
     num: "#4a3406",
     glow: "232,183,94",
   },
   silver: {
     rim: "linear-gradient(145deg, #f6f9fd 0%, #b6bdca 52%, #828a99 100%)",
-    face: "radial-gradient(ellipse 130% 130% at 34% 24%, #ffffff 0%, #d2d8e1 46%, #9098a6 100%)",
+    face: "radial-gradient(circle farthest-side, #ffffff 0%, #d2d8e1 46%, #9098a6 100%)",
     edge: "rgba(120,126,138,0.9)",
     num: "#383d47",
     glow: "210,216,225",
   },
   bronze: {
     rim: "linear-gradient(145deg, #f3cda1 0%, #c27c43 52%, #844a21 100%)",
-    face: "radial-gradient(ellipse 130% 130% at 34% 24%, #f8d8b3 0%, #cd8d52 46%, #944f25 100%)",
+    face: "radial-gradient(circle farthest-side, #f8d8b3 0%, #cd8d52 46%, #944f25 100%)",
     edge: "rgba(120,72,36,0.9)",
     num: "#43260f",
     glow: "206,139,79",
@@ -232,7 +232,6 @@ export function SlickLeaderboard({
       <Stage
         width={width}
         height={height}
-        frame={frame}
         lightIn={lightIn}
         lightOut={lightOut}
       />
@@ -281,8 +280,8 @@ export function SlickLeaderboard({
 }
 
 // ---------------------------------------------------------------------------
-// The obsidian stage: a clean, cool dark with a restrained top light that eases
-// up on entry and an edge vignette. Stays sharp behind the content so the
+// The obsidian stage: a clean, cool dark with a restrained light behind the board
+// that eases up on entry and an edge vignette. Stays sharp behind the content so the
 // rack-focus reads against it.
 //
 //   lightIn  — 0→1 lights-up ease
@@ -291,17 +290,14 @@ export function SlickLeaderboard({
 function Stage({
   width,
   height,
-  frame,
   lightIn,
   lightOut,
 }: {
   width: number;
   height: number;
-  frame: number;
   lightIn: number;
   lightOut: number;
 }) {
-  const drift = Math.sin(frame * 0.016) * 3;
   const lit = lightIn * (1 - lightOut);
   const keyA = 0.08 * lit;
   const baseA = 0.045 * lit;
@@ -333,21 +329,19 @@ function Stage({
     >
       {/* Deep cool obsidian base. */}
       {fill(
-        `radial-gradient(ellipse 130% 100% at 50% -6%, #14141b 0%, #0a0a0f 48%, #050507 100%)`,
+        `radial-gradient(circle farthest-side, #14141b 0%, #0a0a0f 48%, #050507 100%)`,
       )}
-      {/* A broad, even cool wash that comes up with the rows — ambience, not a
-          defined pool. */}
+      {/* A broad cool light behind the board that comes up with the rows. */}
       {fill(
-        `radial-gradient(ellipse 120% 95% at ${50 + drift}% 42%, rgba(214,222,255,${keyA.toFixed(3)}) 0%, rgba(214,222,255,${(keyA * 0.45).toFixed(3)}) 45%, rgba(214,222,255,0) 78%)`,
+        `radial-gradient(circle farthest-side, rgba(214,222,255,${keyA.toFixed(3)}) 0%, rgba(214,222,255,${(keyA * 0.45).toFixed(3)}) 45%, rgba(214,222,255,0) 78%)`,
       )}
-      {/* A whisper of cool fill from below, for depth. */}
+      {/* A whisper of cool fill on top, for depth. */}
       {fill(
-        `radial-gradient(ellipse 80% 55% at 50% 114%, rgba(120,140,180,${baseA.toFixed(3)}) 0%, rgba(120,140,180,0) 64%)`,
+        `radial-gradient(circle farthest-side, rgba(120,140,180,${baseA.toFixed(3)}) 0%, rgba(120,140,180,0) 64%)`,
       )}
-      {/* Edge vignette to seat everything in the dark — gentle, so it doesn't
-          re-form a central pool against the wash. */}
+      {/* Edge vignette to seat everything in the dark. */}
       {fill(
-        `radial-gradient(ellipse 92% 86% at 50% 48%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 64%, rgba(0,0,0,0.6) 100%)`,
+        `radial-gradient(circle farthest-side, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 64%, rgba(0,0,0,0.6) 100%)`,
       )}
     </div>
   );
@@ -564,7 +558,7 @@ function Card({
             top: -64,
             width: 300,
             height: CARD_H + 128,
-            backgroundImage: `radial-gradient(ellipse 50% 50% at 50% 50%, rgba(${AQUA},${(0.12 + 0.07 * pulse).toFixed(3)}) 0%, rgba(${AQUA},0) 70%)`,
+            backgroundImage: `radial-gradient(circle farthest-side, rgba(${AQUA},${(0.12 + 0.07 * pulse).toFixed(3)}) 0%, rgba(${AQUA},0) 70%)`,
             display: "flex",
           }}
         />
@@ -578,6 +572,7 @@ function Card({
           left: 0,
           width: CARD_W,
           height: CARD_H,
+          boxSizing: "border-box",
           borderRadius: 20,
           backgroundColor: C.glassBg,
           backgroundImage: litBg,
@@ -626,6 +621,7 @@ function Card({
           left: 0,
           width: CARD_W,
           height: CARD_H,
+          boxSizing: "border-box",
           display: "flex",
           flexDirection: "row",
           alignItems: "center",
@@ -682,6 +678,7 @@ function Card({
         <div
           style={{
             width: COL_VALUE_W,
+            flexShrink: 0,
             display: "flex",
             justifyContent: "flex-end",
             alignItems: "center",
@@ -706,6 +703,8 @@ function Card({
         <div
           style={{
             width: COL_BAR_W,
+            boxSizing: "border-box",
+            flexShrink: 0,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -720,6 +719,7 @@ function Card({
         <div
           style={{
             width: COL_PCT_W,
+            flexShrink: 0,
             display: "flex",
             justifyContent: "flex-end",
             alignItems: "center",
@@ -750,6 +750,7 @@ function RankMark({ rank, medal }: { rank: number; medal: Medal }) {
       <div
         style={{
           width: COL_RANK_W,
+          flexShrink: 0,
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
@@ -775,12 +776,20 @@ function RankMark({ rank, medal }: { rank: number; medal: Medal }) {
   const FACE = D - 13;
 
   return (
-    <div style={{ width: COL_RANK_W, display: "flex", justifyContent: "center" }}>
+    <div
+      style={{
+        width: COL_RANK_W,
+        flexShrink: 0,
+        display: "flex",
+        justifyContent: "center",
+      }}
+    >
       {/* Coin: a raised metal rim... */}
       <div
         style={{
           width: D,
           height: D,
+          boxSizing: "border-box",
           borderRadius: 999,
           backgroundImage: m.rim,
           border: `1px solid ${m.edge}`,
@@ -838,6 +847,7 @@ function ClimberBadge({
       style={{
         marginLeft: "auto",
         marginRight: 4,
+        flexShrink: 0,
         display: "flex",
         flexDirection: "row",
         alignItems: "center",

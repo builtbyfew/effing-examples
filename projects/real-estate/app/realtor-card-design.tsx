@@ -1,5 +1,5 @@
 import { easeOutBack } from "@effing/tween";
-import type { Image, SKRSContext2D } from "@effing/canvas";
+import type { Image, CanvasRenderingContext2D } from "@effing/canvas";
 import { fontFamily } from "~/theme";
 import { computePanCrop } from "~/photo-pan";
 
@@ -23,9 +23,9 @@ export const noir = {
 
 export const NIGHT_RGB = "22,18,16";
 const PORTRAIT_GLOW_GRADIENT =
-  "radial-gradient(circle at 50% 50%, rgba(201,169,107,0.22), rgba(201,169,107,0) 65%)";
+  "radial-gradient(circle farthest-side, rgba(201,169,107,0.22), rgba(201,169,107,0) 65%)";
 const AMBIENT_GLOW_GRADIENT =
-  "radial-gradient(circle at 50% 18%, rgba(201,169,107,0.14), rgba(201,169,107,0) 60%)";
+  "radial-gradient(circle farthest-side, rgba(201,169,107,0.14), rgba(201,169,107,0) 60%)";
 const SCRIM_STOPS: [number, number][] = [
   [0, 0.45],
   [0.22, 0.68],
@@ -43,15 +43,18 @@ export function clamp01(x: number) {
 export function splitWordmark(company: string) {
   const words = company.trim().split(/\s+/);
   return {
-    head: (words[0] ?? company).toUpperCase(),
+    // Characters as a reader sees them, so none is cut in half
+    headChars: Array.from(
+      new Intl.Segmenter().segment((words[0] ?? company).toUpperCase()),
+      ({ segment }) => segment,
+    ),
     tail: words.slice(1).join(" ").toUpperCase(),
   };
 }
 
 // Filled annular sector swept clockwise from `startAngle` for `sweep` radians.
-// We use fill instead of stroke because the renderer's stroke handling is
-// unreliable. The sweep is clamped just below 2π so a single arc command
-// still resolves — full-circle paths with one arc segment can degenerate.
+// The sweep is clamped just below 2π so a single arc command still resolves —
+// full-circle paths with one arc segment can degenerate.
 export function donutSectorPath(
   cx: number,
   cy: number,
@@ -199,7 +202,7 @@ export type BackdropPan = { distance: number; oversize: number };
 // and vignette. Raw canvas ops on a pre-loaded image — an <img> in a React
 // tree would be re-fetched on every renderReactElement call.
 export function drawBase(
-  ctx: SKRSContext2D,
+  ctx: CanvasRenderingContext2D,
   layout: Layout,
   backdropImage: Image | null,
   zoom: number,
@@ -295,7 +298,7 @@ export function drawBase(
 // which is safe z-order-wise: the rings sit outside the photo circle, and
 // everything else keeps clear of it.
 export function drawPortraitPhoto(
-  ctx: SKRSContext2D,
+  ctx: CanvasRenderingContext2D,
   image: Image,
   layout: Layout,
   imageScale = 1,
@@ -369,6 +372,7 @@ export function HairlineFrame({
         left: frameInset,
         width: width - frameInset * 2,
         height: height - frameInset * 2,
+        boxSizing: "border-box",
         border: `1px solid ${noir.goldFaint}`,
         opacity: reveal,
         display: "flex",
@@ -421,6 +425,7 @@ export function Eyebrow({
     display: "flex",
     width: Math.round(flankWidth * r),
     height: flankHeight,
+    flexShrink: 0,
     backgroundColor: noir.gold,
     opacity: 0.7,
   } as const;
@@ -504,6 +509,7 @@ export function PortraitFrame({
           left: photo.cx - innerRingRadius,
           width: innerRingRadius * 2,
           height: innerRingRadius * 2,
+          boxSizing: "border-box",
           borderRadius: innerRingRadius * 2,
           border: `${ringHairline}px solid ${noir.goldFaint}`,
           opacity: ringOpacity,
@@ -760,6 +766,7 @@ export function SubWordmark({
     display: "flex",
     width: Math.round(flankWidth * r),
     height: flankHeight,
+    flexShrink: 0,
     backgroundColor: noir.gold,
     opacity: 0.7,
   } as const;
@@ -887,6 +894,7 @@ export function EstMark({
     display: "flex",
     width: Math.round(flankWidth * r),
     height: flankHeight,
+    flexShrink: 0,
     backgroundColor: noir.gold,
     opacity: 0.55,
   } as const;

@@ -60,7 +60,8 @@ export function PelicanOnBike({
       width={width}
       height={height}
       viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-      style={{ display: "block", width, height }}
+      // The speed lines start left of the viewBox.
+      style={{ display: "block", width, height, overflow: "visible" }}
     >
       <Defs />
       <Shadow />

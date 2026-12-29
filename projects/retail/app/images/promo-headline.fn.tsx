@@ -30,7 +30,7 @@ export async function runner({
 }: RunnerArgs<PromoHeadlineProps>): ImageRunnerReturn {
   const fonts = await loadFonts([interBold, interSemiBold]);
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   const ctx = canvas.getContext("2d");
 
   await renderReactElement(
@@ -41,9 +41,10 @@ export async function runner({
         height,
         display: "flex",
         backgroundImage: backgroundImageUrl
-          ? `url(${backgroundImageUrl})`
+          ? `url("${backgroundImageUrl}")`
           : undefined,
         backgroundSize: "cover",
+        backgroundPosition: "center",
       }}
     >
       <div
@@ -102,7 +103,6 @@ export async function runner({
         </div>
       </div>
     </div>,
-    { fonts },
   );
 
   return backgroundImageUrl ? canvas.encode("jpeg") : canvas.encode("png");

@@ -39,11 +39,11 @@ export async function runner({
     imageUrl,
     topText,
     bottomText,
-    font: fonts[0],
+    fonts,
     fontSize,
   });
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   const ctx = canvas.getContext("2d");
   await renderReactElement(
     ctx,
@@ -105,7 +105,6 @@ export async function runner({
         </div>
       ) : null}
     </div>,
-    { fonts },
   );
 
   return canvas.encode("jpeg");

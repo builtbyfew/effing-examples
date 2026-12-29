@@ -20,12 +20,11 @@ export async function runner({
 }: RunnerArgs<DayBadgeImageProps>): ImageRunnerReturn {
   const fonts = await loadFonts([interSemiBold]);
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   const ctx = canvas.getContext("2d");
   await renderReactElement(
     ctx,
     <DayBadge dateLabel={dateLabel} width={width} height={height} />,
-    { fonts },
   );
   return canvas.encode("png");
 }

@@ -1,7 +1,7 @@
 import {
   findLargestUsableFontSize,
   loadImage,
-  type FontData,
+  type Fonts,
 } from "@effing/canvas";
 
 export type MemeTopBottomLayout = {
@@ -23,7 +23,7 @@ export async function computeMemeTopBottomLayout({
   imageUrl,
   topText,
   bottomText,
-  font,
+  fonts,
   fontSize: forcedFontSize,
 }: {
   width: number;
@@ -31,7 +31,7 @@ export async function computeMemeTopBottomLayout({
   imageUrl: string;
   topText: string;
   bottomText: string;
-  font: FontData;
+  fonts: Fonts;
   fontSize?: number;
 }): Promise<MemeTopBottomLayout> {
   const image = await loadImage(imageUrl);
@@ -51,10 +51,10 @@ export async function computeMemeTopBottomLayout({
   const fitText = (text: string) =>
     findLargestUsableFontSize({
       text: text.toUpperCase(),
-      font,
+      fonts,
       maxWidth: captionMaxWidth,
       maxHeight: captionMaxHeight,
-      lineHeight: 1.05,
+      style: { fontFamily: "Anton", lineHeight: 1.05 },
       maxFontSize: fontSizeCap,
     });
   const captions = [topText, bottomText].filter(Boolean);

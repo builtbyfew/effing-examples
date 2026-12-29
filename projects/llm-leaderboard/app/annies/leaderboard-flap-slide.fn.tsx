@@ -81,7 +81,7 @@ export async function* runner({
   // The board holds still once the last tile settles; FFS holds the annie's
   // last frame for the rest of `total`, so the frames stop there.
   yield* tween(Math.min(total, flapMovingFrames(states)), async (_, frame) => {
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     const ctx = canvas.getContext("2d");
     await renderReactElement(
       ctx,
@@ -94,7 +94,6 @@ export async function* runner({
         states={states}
         frame={frame}
       />,
-      { fonts },
     );
     return canvas.encode("qoi");
   });

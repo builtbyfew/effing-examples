@@ -37,7 +37,7 @@ export async function runner({
   const fonts = await loadFonts([spaceMono400, spaceMono700]);
   const total = flapTotalFrames(STATES);
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   const ctx = canvas.getContext("2d");
 
   // A settled frame deep in the final best@5 hold.
@@ -51,7 +51,6 @@ export async function runner({
       states={STATES}
       frame={total - 24}
     />,
-    { fonts },
   );
 
   return canvas.encode("png");

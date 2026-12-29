@@ -33,7 +33,6 @@ export async function* runner({
   const textCanvas = await renderPosterTextCanvas({
     text,
     fontSize,
-    font: fonts[0],
     fonts,
     flatWidth: layout.flatWidth,
     flatHeight: layout.flatHeight,

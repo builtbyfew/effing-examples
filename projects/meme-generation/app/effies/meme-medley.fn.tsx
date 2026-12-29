@@ -42,7 +42,7 @@ export async function runner({
     imageUrl: topBottomImageUrl,
     topText: topBottomTopText,
     bottomText: topBottomBottomText,
-    font: fonts[0],
+    fonts,
   });
 
   const captionConfigs: Array<{

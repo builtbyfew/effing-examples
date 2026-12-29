@@ -32,7 +32,7 @@ export async function runner({
   const sky = skyGradient(wmoCategory(wmoCode));
   const pelicanWidth = Math.round(width * 0.88);
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   const ctx = canvas.getContext("2d");
   await renderReactElement(
     ctx,
@@ -70,7 +70,6 @@ export async function runner({
         height={height}
       />
     </div>,
-    { fonts },
   );
   return canvas.encode("jpeg");
 }

@@ -1,30 +1,24 @@
-import type { FontData } from "@effing/canvas";
+import { loadFonts as loadFontFiles } from "@effing/canvas";
+import type { Fonts, FontSource } from "@effing/canvas";
 
-export type { FontData };
+export type { FontSource };
 
-export type Font = () => Promise<FontData>;
+const loaded = new Map<string, Promise<Fonts>>();
 
 /**
- * Load multiple fonts in parallel
+ * Loads fonts to give to `createCanvas`. It keeps them, so the next render
+ * with the same ones doesn't have to wait.
  */
-export async function loadFonts(fonts: Font[]): Promise<FontData[]> {
-  return Promise.all(fonts.map((font) => font()));
-}
-
-// Font cache to avoid re-fetching
-const fontCache = new Map<string, Promise<ArrayBuffer>>();
-
-async function fetchFont(url: string): Promise<ArrayBuffer> {
-  if (!fontCache.has(url)) {
-    fontCache.set(
-      url,
-      fetch(url).then((res) => {
-        if (!res.ok) throw new Error(`Failed to fetch font: ${url}`);
-        return res.arrayBuffer();
-      }),
-    );
+export function loadFonts(fonts: FontSource[]): Promise<Fonts> {
+  const key = JSON.stringify(fonts);
+  let loading = loaded.get(key);
+  if (!loading) {
+    loading = loadFontFiles(fonts);
+    loaded.set(key, loading);
+    // A download that failed is tried again the next time
+    loading.catch(() => loaded.delete(key));
   }
-  return fontCache.get(url)!;
+  return loading;
 }
 
 // Google Fonts URLs - fetched from Google Fonts CSS2 API
@@ -34,83 +28,62 @@ const GOOGLE_FONTS_BASE = "https://fonts.gstatic.com/s";
 /**
  * Poppins SemiBold (600) — headings and the big rating/price numbers.
  */
-export const poppinsSemiBold: Font = async () => ({
-  name: "Poppins",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/poppins/v24/pxiByp8kv8JHgFVrLEj6Z1xlEA.ttf`,
-  ),
+export const poppinsSemiBold: FontSource = {
+  family: "Poppins",
+  src: `${GOOGLE_FONTS_BASE}/poppins/v24/pxiByp8kv8JHgFVrLEj6Z1xlEA.ttf`,
   weight: 600,
-  style: "normal",
-});
+};
 
 /**
  * Poppins Bold (700) — the boldest display weight, for hero numbers and the CTA.
  */
-export const poppinsBold: Font = async () => ({
-  name: "Poppins",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/poppins/v24/pxiByp8kv8JHgFVrLCz7Z1xlEA.ttf`,
-  ),
+export const poppinsBold: FontSource = {
+  family: "Poppins",
+  src: `${GOOGLE_FONTS_BASE}/poppins/v24/pxiByp8kv8JHgFVrLCz7Z1xlEA.ttf`,
   weight: 700,
-  style: "normal",
-});
+};
 
 /**
  * DM Sans Regular (400)
  */
-export const dmSansRegular: Font = async () => ({
-  name: "DM Sans",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/dmsans/v17/rP2tp2ywxg089UriI5-g4vlH9VoD8CmcqZG40F9JadbnoEwAopxhTg.ttf`,
-  ),
+export const dmSansRegular: FontSource = {
+  family: "DM Sans",
+  src: `${GOOGLE_FONTS_BASE}/dmsans/v17/rP2tp2ywxg089UriI5-g4vlH9VoD8CmcqZG40F9JadbnoEwAopxhTg.ttf`,
   weight: 400,
-  style: "normal",
-});
+};
 
 /**
  * DM Sans Medium (500)
  */
-export const dmSansMedium: Font = async () => ({
-  name: "DM Sans",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/dmsans/v17/rP2tp2ywxg089UriI5-g4vlH9VoD8CmcqZG40F9JadbnoEwAkJxhTg.ttf`,
-  ),
+export const dmSansMedium: FontSource = {
+  family: "DM Sans",
+  src: `${GOOGLE_FONTS_BASE}/dmsans/v17/rP2tp2ywxg089UriI5-g4vlH9VoD8CmcqZG40F9JadbnoEwAkJxhTg.ttf`,
   weight: 500,
-  style: "normal",
-});
+};
 
 /**
  * DM Sans Bold (700)
  */
-export const dmSansBold: Font = async () => ({
-  name: "DM Sans",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/dmsans/v17/rP2tp2ywxg089UriI5-g4vlH9VoD8CmcqZG40F9JadbnoEwARZthTg.ttf`,
-  ),
+export const dmSansBold: FontSource = {
+  family: "DM Sans",
+  src: `${GOOGLE_FONTS_BASE}/dmsans/v17/rP2tp2ywxg089UriI5-g4vlH9VoD8CmcqZG40F9JadbnoEwARZthTg.ttf`,
   weight: 700,
-  style: "normal",
-});
+};
 
 /**
  * Caveat Semi-Bold (600) — handwritten accent for postcard greetings.
  */
-export const caveatSemiBold: Font = async () => ({
-  name: "Caveat",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/caveat/v23/WnznHAc5bAfYB2QRah7pcpNvOx-pjSx6SII.ttf`,
-  ),
+export const caveatSemiBold: FontSource = {
+  family: "Caveat",
+  src: `${GOOGLE_FONTS_BASE}/caveat/v23/WnznHAc5bAfYB2QRah7pcpNvOx-pjSx6SII.ttf`,
   weight: 600,
-  style: "normal",
-});
+};
 
 /**
  * Caveat Bold (700) — handwritten accent for postcard greetings.
  */
-export const caveatBold: Font = async () => ({
-  name: "Caveat",
-  data: await fetchFont(
-    `${GOOGLE_FONTS_BASE}/caveat/v23/WnznHAc5bAfYB2QRah7pcpNvOx-pjRV6SII.ttf`,
-  ),
+export const caveatBold: FontSource = {
+  family: "Caveat",
+  src: `${GOOGLE_FONTS_BASE}/caveat/v23/WnznHAc5bAfYB2QRah7pcpNvOx-pjRV6SII.ttf`,
   weight: 700,
-  style: "normal",
-});
+};

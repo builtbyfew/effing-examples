@@ -34,6 +34,7 @@ function AirmailStripe({
             display: "flex",
             width: dash,
             height: thickness,
+            flexShrink: 0,
             backgroundColor:
               i % 2 === 0 ? palette.rausch : palette.babu,
             transform: "skewX(-22deg)",
@@ -59,6 +60,7 @@ function Stamp({
         right: size * 0.32,
         width: size,
         height: size * 1.18,
+        boxSizing: "border-box",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -147,7 +149,7 @@ export function Postcard({
           height: photoH,
           display: "flex",
           backgroundColor: palette.babu,
-          backgroundImage: `url(${imageUrl})`,
+          backgroundImage: `url("${imageUrl}")`,
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}

@@ -77,7 +77,7 @@ export async function runner({
 }: RunnerArgs<RealtorCardImageProps>): ImageRunnerReturn {
   const fonts = await loadFonts([frauncesBold, manropeMedium, manropeSemiBold]);
   const layout = computeLayout(width, height);
-  const { head, tail } = splitWordmark(company);
+  const { headChars, tail } = splitWordmark(company);
 
   const showBackground = part === "full" || part === "background";
   const showPhoto = part === "full" || part === "photo";
@@ -89,7 +89,7 @@ export async function runner({
     showPhoto ? loadImage(photoUrl) : null,
   ]);
 
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   const ctx = canvas.getContext("2d");
   if (showBackground) {
     drawBase(ctx, layout, backdropImage, BACKDROP_ZOOM, 1);
@@ -114,14 +114,13 @@ export async function runner({
       {showPhoto && <PortraitFrame layout={layout} />}
       {showIdentity && <NameLine layout={layout} words={name.split(" ")} />}
       {showIdentity && <FlourishWrap layout={layout} />}
-      {showIdentity && <Wordmark layout={layout} chars={head.split("")} />}
+      {showIdentity && <Wordmark layout={layout} chars={headChars} />}
       {showIdentity && <SubWordmark layout={layout} text={tail} />}
       {showContact && (
         <ContactPanel layout={layout} phone={phone} email={email} />
       )}
       {showBackground && <EstMark layout={layout} />}
     </div>,
-    { fonts },
   );
   if (portraitImage) {
     drawPortraitPhoto(ctx, portraitImage, layout);

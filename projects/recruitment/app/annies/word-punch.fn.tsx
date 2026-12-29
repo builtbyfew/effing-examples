@@ -1,13 +1,9 @@
 import { z } from "zod";
-import {
-  createCanvas,
-  findLargestUsableFontSize,
-  registerFont,
-} from "@effing/canvas";
+import { createCanvas, findLargestUsableFontSize } from "@effing/canvas";
 import type { AnnieRunnerReturn, RunnerArgs } from "@effing/fn";
 import { tween, easeOutQuint } from "@effing/tween";
 import { loadFonts, spaceGroteskBold } from "~/fonts";
-import { palette } from "~/theme";
+import { fontFamily, palette } from "~/theme";
 import { drawCurvedLine, measureCurvedLine } from "~/components/curved-text";
 
 // Rapid-fire kinetic type: one word at a time fills the frame ("is" /
@@ -47,17 +43,17 @@ export async function* runner({
   props: { words, frameCount },
   bounds: { width, height },
 }: RunnerArgs<WordPunchProps>): AnnieRunnerReturn {
-  const [font] = await loadFonts([spaceGroteskBold]);
-  registerFont(font);
+  const fonts = await loadFonts([spaceGroteskBold]);
 
   // Short words still punch big, long words still fit — size each word to
   // the frame with a generous cap, and measure its glyphs once.
-  const measureCanvas = createCanvas(8, 8);
+  const measureCanvas = createCanvas(8, 8, { fonts });
   const measureCtx = measureCanvas.getContext("2d");
   const sized = words.map((word) => {
     const fontSize = findLargestUsableFontSize({
       text: word.text,
-      font,
+      fonts,
+      style: { fontFamily: fontFamily.display, fontWeight: 700 },
       maxWidth: width * 0.88,
       maxHeight: height * 0.42,
       maxFontSize: Math.round(width * 0.34),
@@ -84,7 +80,7 @@ export async function* runner({
     const scale = 1.22 - 0.22 * settle;
     const tilt = (index % 2 === 0 ? 1 : -1) * 2.4 * (1 - settle);
 
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     const ctx = canvas.getContext("2d");
     ctx.font = word.fontStyle;
     ctx.fillStyle = word.accent ? palette.spark : palette.cream;

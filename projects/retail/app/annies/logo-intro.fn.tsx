@@ -213,46 +213,33 @@ export async function* runner({
   // The whole mark — shoe, cloud with its seam — is rendered once on a
   // mark-sized canvas and composited per frame. The cloud carries the
   // touched-up SVG's gradient: lavender dissolving into the shoe line's
-  // white where its seam flows behind the shoe. The SVG renderer doesn't
-  // support url(#gradient) fills, so the cloud is rendered as a mask and
-  // the gradient is composited through it with source-in.
-  const cloudSprite = createCanvas(markW, markH);
-  await renderReactElement(
-    cloudSprite.getContext("2d"),
-    <svg width={markW} height={markH} viewBox={`0 0 ${MARK_W} ${MARK_H}`}>
-      <path d={cloudPath} fill="#ffffff" stroke="none" />
-    </svg>,
-    { fonts: [] },
-  );
-  const cloudCtx = cloudSprite.getContext("2d");
-  cloudCtx.globalCompositeOperation = "source-in";
-  const cloudGrad = cloudCtx.createLinearGradient(
-    CLOUD_GRADIENT.x1 * s,
-    CLOUD_GRADIENT.y1 * s,
-    CLOUD_GRADIENT.x2 * s,
-    CLOUD_GRADIENT.y2 * s,
-  );
-  cloudGrad.addColorStop(0, CLOUD_GRADIENT.from);
-  cloudGrad.addColorStop(1, CLOUD_GRADIENT.to);
-  cloudCtx.fillStyle = cloudGrad;
-  cloudCtx.fillRect(0, 0, markW, markH);
-  cloudCtx.globalCompositeOperation = "source-over";
-
+  // white where its seam flows behind the shoe.
   const markSprite = createCanvas(markW, markH);
-  const markCtx = markSprite.getContext("2d");
-  markCtx.drawImage(cloudSprite, 0, 0);
   await renderReactElement(
-    markCtx,
+    markSprite.getContext("2d"),
     <svg width={markW} height={markH} viewBox={`0 0 ${MARK_W} ${MARK_H}`}>
-      <path d={shoePath} fill="#f4f1fb" stroke="none" />
+      <defs>
+        <linearGradient
+          id="cloud"
+          gradientUnits="userSpaceOnUse"
+          x1={CLOUD_GRADIENT.x1}
+          y1={CLOUD_GRADIENT.y1}
+          x2={CLOUD_GRADIENT.x2}
+          y2={CLOUD_GRADIENT.y2}
+        >
+          <stop offset="0" stopColor={CLOUD_GRADIENT.from} />
+          <stop offset="1" stopColor={CLOUD_GRADIENT.to} />
+        </linearGradient>
+      </defs>
+      <path d={cloudPath} fill="url(#cloud)" />
+      <path d={shoePath} fill="#f4f1fb" />
     </svg>,
-    { fonts: [] },
   );
 
   // Sized so the tagline spans from the C's right edge to the p — about
   // 70% of the wordmark's width, as in the source image.
   const tagSize = Math.round(wordSize * 0.17);
-  const wordSprite = createCanvas(width, Math.round(wordSize * 2.5));
+  const wordSprite = createCanvas(width, Math.round(wordSize * 2.5), { fonts });
   await renderReactElement(
     wordSprite.getContext("2d"),
     <div
@@ -288,7 +275,6 @@ export async function* runner({
         RUNNING SHOE STORE
       </div>
     </div>,
-    { fonts },
   );
 
   yield* tween(frameCount, async (_interval, frame) => {

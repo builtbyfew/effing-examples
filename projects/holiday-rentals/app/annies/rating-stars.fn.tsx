@@ -165,7 +165,7 @@ export async function* runner({
     const capTextT = easeOutQuad(clamp01((t - CAP_TEXT_START) / CAP_TEXT_DUR));
     const capTextRise = (1 - capTextT) * u * 0.025;
 
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(width, height, { fonts });
     await renderReactElement(
       canvas.getContext("2d"),
       <div
@@ -201,7 +201,7 @@ export async function* runner({
             display: "flex",
             opacity: bloomOpacity,
             backgroundImage:
-              "radial-gradient(circle at 50% 50%, rgba(255,56,92,0.34) 0%, rgba(252,100,45,0.12) 38%, rgba(255,56,92,0) 70%)",
+              "radial-gradient(circle farthest-side, rgba(255,56,92,0.34) 0%, rgba(252,100,45,0.12) 38%, rgba(255,56,92,0) 70%)",
           }}
         />
 
@@ -369,7 +369,6 @@ export async function* runner({
           </div>
         </div>
       </div>,
-      { fonts },
     );
     // Flat vector graphics + text: lossless QOI keeps the stars and score
     // crisp — JPEG's chroma subsampling fringes saturated coral edges on the

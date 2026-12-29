@@ -30,7 +30,7 @@ export async function runner({
   bounds: { width, height },
 }: RunnerArgs<ListingPromoPillsProps>): ImageRunnerReturn {
   const fonts = await loadFonts([manropeSemiBold, manropeBold]);
-  const canvas = createCanvas(width, height);
+  const canvas = createCanvas(width, height, { fonts });
   const progresses =
     pillIndex === undefined
       ? pills.map(() => 1)
@@ -47,7 +47,6 @@ export async function runner({
       width={width}
       height={height}
     />,
-    { fonts },
   );
 
   return canvas.encode("png");

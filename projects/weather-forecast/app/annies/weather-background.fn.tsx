@@ -43,7 +43,6 @@ export async function* runner({
           height={height}
         />
       </div>,
-      { fonts: [] },
     );
     return canvas.encode("jpeg");
   });
